@@ -5,26 +5,21 @@ import { store } from "@/store";
 import { brand } from "@/styles/fonts";
 import Head from "next/head";
 import Script from "next/script";
+import { useEffect, useState } from "react";
 import Footer from "@/components/Footer";
 import ArticleRecommender from "@/components/ArticleRecommender";
 import SupportNotice from "@/components/SupportNotice";
 
 export default function App({ Component, pageProps: { session, ...pageProps } }) {
+  const [siteKey, setSiteKey] = useState(null);
+  useEffect(() => {
+    fetch("/api/tracker-config").then((response) => response.ok ? response.json() : null)
+      .then((config) => { if (config?.siteKey) setSiteKey(config.siteKey); })
+      .catch(() => {});
+  }, []);
   return (
     <Provider store={store}>
-      {/* Google Analytics: SIEMPRE fuera de <Head> */}
-      <Script src="https://www.googletagmanager.com/gtag/js?id=G-J0M0G5CRTG" strategy="afterInteractive" />
-
-      <Script id="gtag-init" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-J0M0G5CRTG', {
-            page_path: window.location.pathname,
-          });
-        `}
-      </Script>
+      {siteKey && <Script src="https://adminpanel.antonioruiz.net/tracker.js" data-site-key={siteKey} strategy="afterInteractive" />}
 
       <Head>
         <link rel="manifest" href="/manifest.json" />

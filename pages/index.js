@@ -8,7 +8,8 @@ import { searchPosts } from "@/lib/db";
 import { getStaticTopicsForHome } from "@/data/staticArticles";
 import BannerTablas from "@/components/BannerTablas";
 
-export async function getStaticProps() {
+export async function getServerSideProps({ res }) {
+  res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=240");
   const seasonalTerm = getSeasonalTerm();
 
   // OJO: para "todas", mejor usar term = "" en vez de "*"
@@ -42,8 +43,6 @@ export async function getStaticProps() {
       trending,
       interesting,
     },
-    // ISR: re-generar la home cada hora
-    revalidate: 3600,
   };
 }
 

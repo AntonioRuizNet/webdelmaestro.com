@@ -1,7 +1,30 @@
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import styles from "./card.module.css";
 
 export default function Card({ slug, title, excerpt, featured_image }) {
+  const placeholderRef = useRef(null);
+  const titleRef = useRef(null);
+  const [fontSize, setFontSize] = useState(14);
+  useEffect(() => {
+    if (featured_image || !placeholderRef.current || !titleRef.current) return;
+    const fit = () => {
+      const box = placeholderRef.current;
+      const text = titleRef.current;
+      if (!box || !text) return;
+      let size = 16;
+      text.style.fontSize = `${size}px`;
+      while (size > 1 && (text.scrollHeight > box.clientHeight - 24 || text.scrollWidth > box.clientWidth - 24)) {
+        size -= 0.5;
+        text.style.fontSize = `${size}px`;
+      }
+      setFontSize(size);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(placeholderRef.current);
+    return () => observer.disconnect();
+  }, [featured_image, title]);
   const shortExcerpt = excerpt && excerpt.length > 140 ? excerpt.slice(0, 137) + "..." : excerpt || "";
 
   const href = `/${slug}`; // ej: "educacion/dictados-6o-primaria"
@@ -9,11 +32,13 @@ export default function Card({ slug, title, excerpt, featured_image }) {
   return (
     <Link href={href} className={styles.card}>
       <article className={styles.inner}>
-        {featured_image && (
-          <div className={styles.imageWrapper}>
+        <div className={styles.imageWrapper}>
+          {featured_image ? (
             <img src={featured_image} alt={title} className={styles.image} loading="lazy" />
-          </div>
-        )}
+          ) : (
+            <div ref={placeholderRef} className={styles.placeholder} aria-hidden="true"><span ref={titleRef} style={{ fontSize }}>{title}</span></div>
+          )}
+        </div>
         <div className={styles.content}>
           <h2 className={styles.title}>{title}</h2>
           {shortExcerpt && <p className={styles.excerpt}>{shortExcerpt}</p>}

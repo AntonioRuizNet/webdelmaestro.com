@@ -77,19 +77,15 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
   );
 }
 
-export async function getStaticPaths() {
-  return { paths: [], fallback: "blocking" };
-}
-
-export async function getStaticProps({ params }) {
+export async function getServerSideProps({ params, res }) {
+  res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=240");
   const slugParam = params?.slug;
-  if (!slugParam) return { notFound: true, revalidate: 60 };
+  if (!slugParam) return { notFound: true };
 
   const fullSlug = Array.isArray(slugParam) ? slugParam.join("/") : slugParam;
 
   // Imports solo en servidor
   const { getPostBySlug, searchPosts } = await import("@/lib/db");
-  const { cleanHtml } = await import("@/lib/cleanHtml");
 
   const post = await getPostBySlug(fullSlug);
   let staticTopic = null;
@@ -100,21 +96,13 @@ export async function getStaticProps({ params }) {
   }
 
   if (!post && !staticTopic) {
-    return { notFound: true, revalidate: 60 };
+    return { notFound: true };
   }
 
   let safePost = null;
 
   if (post) {
     let cleanedBody = post.body || "";
-
-    if (post.source !== "static") {
-      try {
-        cleanedBody = cleanHtml(post.body, post.excerpt);
-      } catch (e) {
-        cleanedBody = post.body || "";
-      }
-    }
 
     safePost = {
       ...post,
@@ -142,6 +130,5 @@ export async function getStaticProps({ params }) {
       canonicalUrl,
       trending,
     },
-    revalidate: 6 * 60 * 60,
   };
 }
