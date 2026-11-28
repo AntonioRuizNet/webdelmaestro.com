@@ -10,7 +10,7 @@ import { getStaticTopicsForHome } from "@/data/staticArticles";
 import BannerTablas from "@/components/BannerTablas";
 
 export async function getServerSideProps({ res }) {
-  res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=240");
+  res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=15");
   const seasonalTerm = getSeasonalTerm();
   const articles = await getPublishedArticles();
 

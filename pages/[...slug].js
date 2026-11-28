@@ -81,7 +81,7 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
 }
 
 export async function getServerSideProps({ params, res }) {
-  res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=240");
+  res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=15");
   const slugParam = params?.slug;
   if (!slugParam) return { notFound: true };
 
