@@ -3,7 +3,7 @@ import Head from "next/head";
 import Nav from "@/components/Nav";
 import CardList from "@/components/CardList";
 import { getSeasonalTerm } from "@/lib/functions";
-import { searchPosts } from "@/lib/db";
+import { postCards, searchPosts } from "@/lib/db";
 import { getPublishedArticles } from "@/lib/adminpanel";
 
 export default function BuscarPage({ q, results, trending }) {
@@ -92,8 +92,8 @@ export async function getServerSideProps({ query }) {
   return {
     props: {
       q,
-      results,
-      trending,
+      results: postCards(results),
+      trending: postCards(trending),
     },
   };
 }

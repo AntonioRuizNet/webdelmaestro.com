@@ -88,7 +88,7 @@ export async function getServerSideProps({ params, res }) {
   const fullSlug = Array.isArray(slugParam) ? slugParam.join("/") : slugParam;
 
   // Imports solo en servidor
-  const { getPostBySlug, searchPosts } = await import("@/lib/db");
+  const { getPostBySlug, postCards, searchPosts } = await import("@/lib/db");
   const { getPublishedArticles } = await import("@/lib/adminpanel");
   const articles = await getPublishedArticles();
 
@@ -134,7 +134,7 @@ export async function getServerSideProps({ params, res }) {
       post: safePost,
       staticTopic,
       canonicalUrl,
-      trending,
+      trending: postCards(trending),
     },
   };
 }
