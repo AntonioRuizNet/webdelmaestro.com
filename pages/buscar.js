@@ -4,6 +4,7 @@ import Nav from "@/components/Nav";
 import CardList from "@/components/CardList";
 import { getSeasonalTerm } from "@/lib/functions";
 import { searchPosts } from "@/lib/db";
+import { getPublishedArticles } from "@/lib/adminpanel";
 
 export default function BuscarPage({ q, results, trending }) {
   const term = (q || "").trim();
@@ -66,9 +67,11 @@ export async function getServerSideProps({ query }) {
   let trending = [];
 
   if (term) {
+    const articles = await getPublishedArticles();
     // resultados de búsqueda
     results = await searchPosts({
       term,
+      articles,
       column: "search", // title + meta_description
       limit: 24,
       random: false,
@@ -78,6 +81,7 @@ export async function getServerSideProps({ query }) {
     // bloque “en tendencia”
     trending = await searchPosts({
       term: getSeasonalTerm(),
+      articles,
       column: "title",
       limit: 8,
       random: true,

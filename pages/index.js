@@ -5,17 +5,20 @@ import StaticTopicsHome from "@/components/StaticArticles/StaticTopicsHome";
 import Nav from "@/components/Nav";
 import { getSeasonalTerm } from "@/lib/functions";
 import { searchPosts } from "@/lib/db";
+import { getPublishedArticles } from "@/lib/adminpanel";
 import { getStaticTopicsForHome } from "@/data/staticArticles";
 import BannerTablas from "@/components/BannerTablas";
 
 export async function getServerSideProps({ res }) {
   res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=240");
   const seasonalTerm = getSeasonalTerm();
+  const articles = await getPublishedArticles();
 
   // OJO: para "todas", mejor usar term = "" en vez de "*"
   const [trending, interesting] = await Promise.all([
     searchPosts({
       term: seasonalTerm,
+      articles,
       column: "title",
       limit: 4,
       random: true,
@@ -23,6 +26,7 @@ export async function getServerSideProps({ res }) {
     }),
     searchPosts({
       term: "", // antes ponías "*", aquí lo hacemos "sin término"
+      articles,
       column: "title",
       limit: 16,
       random: true,

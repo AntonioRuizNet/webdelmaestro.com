@@ -64,7 +64,10 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
           ) : post.source === "static" ? (
             <StaticArticleRenderer post={post} />
           ) : (
-            <div className="post-content" dangerouslySetInnerHTML={{ __html: post.body || "" }} />
+            <>
+              {!/<h1(?:\s|>)/i.test(post.body || "") && <h1>{post.title}</h1>}
+              <div className="post-content" dangerouslySetInnerHTML={{ __html: post.body || "" }} />
+            </>
           )}
         </article>
 
@@ -86,8 +89,10 @@ export async function getServerSideProps({ params, res }) {
 
   // Imports solo en servidor
   const { getPostBySlug, searchPosts } = await import("@/lib/db");
+  const { getPublishedArticles } = await import("@/lib/adminpanel");
+  const articles = await getPublishedArticles();
 
-  const post = await getPostBySlug(fullSlug);
+  const post = await getPostBySlug(fullSlug, articles);
   let staticTopic = null;
 
   if (!post) {
@@ -117,6 +122,7 @@ export async function getServerSideProps({ params, res }) {
 
   const trending = await searchPosts({
     term: getSeasonalTerm(),
+    articles,
     column: "title",
     limit: 6,
     random: true,
