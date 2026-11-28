@@ -44,7 +44,7 @@ export default function BuscarPage({ q, results, trending }) {
               <h1>Resultados para “{term}”</h1>
               <CardList posts={results} gridColumns={4} />
 
-              <h1>Otras publicaciones en tendencia</h1>
+              <h2 className="section-heading">Otras publicaciones en tendencia</h2>
               <CardList posts={trending} gridColumns={4} />
             </>
           ) : (

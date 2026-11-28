@@ -86,7 +86,7 @@ export default function Home({ printableTopics, trending, interesting }) {
           <h1>Publicaciones en tendencia</h1>
           <CardList posts={trending} gridColumns={4} />
 
-          <h1>Otras publicaciones interesantes</h1>
+          <h2 className="section-heading">Otras publicaciones interesantes</h2>
           <CardList posts={interesting} gridColumns={4} />
         </main>
       </div>
