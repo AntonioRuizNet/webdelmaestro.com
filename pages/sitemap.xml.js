@@ -1,5 +1,5 @@
 // pages/sitemap.xml.js
-import { getAllPostsForSitemap } from "@/lib/db";
+import { getAllPostsForSitemap } from "@/lib/public-articles";
 
 const BASE_URL = "https://webdelmaestro.com";
 

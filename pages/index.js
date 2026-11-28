@@ -4,7 +4,7 @@ import CardList from "@/components/CardList";
 import StaticTopicsHome from "@/components/StaticArticles/StaticTopicsHome";
 import Nav from "@/components/Nav";
 import { getSeasonalTerm } from "@/lib/functions";
-import { postCards, searchPosts } from "@/lib/db";
+import { postCards, searchPosts } from "@/lib/public-articles";
 import { getPublishedArticles } from "@/lib/adminpanel";
 import { getStaticTopicsForHome } from "@/data/staticArticles";
 import BannerTablas from "@/components/BannerTablas";

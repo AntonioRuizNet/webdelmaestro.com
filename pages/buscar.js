@@ -3,7 +3,7 @@ import Head from "next/head";
 import Nav from "@/components/Nav";
 import CardList from "@/components/CardList";
 import { getSeasonalTerm } from "@/lib/functions";
-import { postCards, searchPosts } from "@/lib/db";
+import { postCards, searchPosts } from "@/lib/public-articles";
 import { getPublishedArticles } from "@/lib/adminpanel";
 
 export default function BuscarPage({ q, results, trending }) {

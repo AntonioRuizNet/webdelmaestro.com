@@ -1,0 +1,40 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { spawn } from "node:child_process";
+
+test("the old write routes are absent and public articles still load", { timeout: 30000 }, async () => {
+  const mock = createServer((_req, res) => {
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ articles: [{ title: "Artículo de comprobación", slug: "articulo-comprobacion", excerpt: "Resumen", contentHtml: "<p>Contenido</p>", coverImageUrl: null, contentImages: [], publishedAt: "2026-01-01T00:00:00Z", category: null }] }));
+  });
+  await new Promise((resolve) => mock.listen(0, "127.0.0.1", resolve));
+  const mockPort = mock.address().port;
+  const portServer = createServer();
+  await new Promise((resolve) => portServer.listen(0, "127.0.0.1", resolve));
+  const port = portServer.address().port;
+  await new Promise((resolve) => portServer.close(resolve));
+  const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port)], { env: { ...process.env, SITE_KEY: "test", ADMINPANEL_URL: `http://127.0.0.1:${mockPort}` }, stdio: "ignore" });
+  const base = `http://127.0.0.1:${port}`;
+  try {
+    let ready = false;
+    for (let i = 0; i < 80; i++) {
+      try { await fetch(`${base}/api/static-topics`); ready = true; break; } catch { await new Promise((resolve) => setTimeout(resolve, 100)); }
+    }
+    assert.equal(ready, true, "Next did not start");
+    assert.equal((await fetch(`${base}/api/updatePost`, { method: "POST" })).status, 404);
+    assert.equal((await fetch(`${base}/api/admin/posts`)).status, 404);
+    const home = await fetch(base);
+    assert.equal(home.status, 200);
+    const article = await fetch(`${base}/articulo-comprobacion`);
+    assert.equal(article.status, 200);
+    assert.match(await article.text(), /Artículo de comprobación/);
+    assert.equal((await fetch(`${base}/api/uploads/missing.png`)).status, 404);
+    const preserved = await fetch(`${base}/api/uploads/2026/02/650d33e505615a0bdf01642c6462a55a.png`, { redirect: "manual" });
+    assert.equal(preserved.status, 307);
+    assert.equal(preserved.headers.get("location"), "https://adminpanel.antonioruiz.net/api/media/a7dfdf6fd1a878855596fdb5fddb03b7d0e15768725c33e84a8963e610fdf213.png");
+  } finally {
+    child.kill();
+    await new Promise((resolve) => mock.close(resolve));
+  }
+});
