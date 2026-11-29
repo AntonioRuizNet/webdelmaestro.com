@@ -8,7 +8,6 @@ import Script from "next/script";
 import { useEffect, useState } from "react";
 import Footer from "@/components/Footer";
 import ArticleRecommender from "@/components/ArticleRecommender";
-import SupportNotice from "@/components/SupportNotice";
 
 export default function App({ Component, pageProps: { session, ...pageProps } }) {
   const [siteKey, setSiteKey] = useState(null);
@@ -31,9 +30,7 @@ export default function App({ Component, pageProps: { session, ...pageProps } })
         <Component {...pageProps} />
         <Footer />
         <ArticleRecommender />
-        <SupportNotice />
       </div>
     </Provider>
   );
 }
-
