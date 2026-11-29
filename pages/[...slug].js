@@ -1,6 +1,8 @@
 // pages/[...slug].js
 import Head from "next/head";
-import Nav from "@/components/Nav";
+import { ResourceNav } from "@/components/ResourceLayout";
+import { FiHome, FiTrendingUp } from "react-icons/fi";
+import styles from "@/styles/Resources.module.css";
 import CardList from "@/components/CardList";
 import StaticArticleRenderer from "@/components/StaticArticles/StaticArticleRenderer";
 import StaticTopicPage from "@/components/StaticArticles/StaticTopicPage";
@@ -22,7 +24,7 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
   if (!post && !staticTopic) {
     return (
       <div>
-        <Nav />
+        <ResourceNav />
         <div className="container">
           <h1>Post no encontrado</h1>
         </div>
@@ -54,10 +56,11 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
       </Head>
       <amp-auto-ads type="adsense" data-ad-client="ca-pub-0494029669278178"></amp-auto-ads>
 
-      <Nav />
+      <ResourceNav />
 
-      <div className="container-2col">
-        <article className="container-post">
+      <div className={styles.postLayout}>
+        <article className={styles.article}>
+          <div className={styles.breadcrumbs}><a href="/"><FiHome /> Inicio</a><span>›</span><span>{pageTitle}</span></div>
           <BannerTablas />
           {staticTopic ? (
             <StaticTopicPage topic={staticTopic} />
@@ -71,8 +74,8 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
           )}
         </article>
 
-        <div className="container-2col-trending">
-          <h2>En tendencia</h2>
+        <div className={styles.postAside}>
+          <h2><FiTrendingUp /> En tendencia</h2>
           <CardList posts={trending} gridColumns={1} />
         </div>
       </div>

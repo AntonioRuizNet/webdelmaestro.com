@@ -46,6 +46,11 @@ export default function Footer() {
           </ul>
         </section>
 
+        <nav className={styles.legalLinks} aria-label="Información legal">
+          <Link href="/politica-de-cookies">Política de cookies</Link>
+          <Link href="/politica-de-privacidad">Política de privacidad</Link>
+          <Link href="/aviso-legal">Aviso legal</Link>
+        </nav>
         <div className={styles.copyright}>
           © {new Date().getFullYear()} Web del Maestro. Todos los derechos reservados.
         </div>

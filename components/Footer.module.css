@@ -75,3 +75,6 @@
     grid-template-columns: 1fr;
   }
 }
+
+.legalLinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; margin: 0 0 18px; font-size: .9rem; }
+.legalLinks a { color: #387c6c; text-decoration: underline; text-underline-offset: 2px; }
