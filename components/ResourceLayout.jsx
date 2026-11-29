@@ -13,7 +13,7 @@ export function CategoryFilters({ category, categories, filters, counts }) {
   const byName = new Map(categories.map((item) => [item.name.toLocaleLowerCase("es"), item]));
   const grouped = new Set(groups.flatMap(([, , names]) => names.map((name) => name.toLocaleLowerCase("es"))));
   const option = (item) => <label className={styles.filterOption} key={item.slug}>
-    <input type="checkbox" name="filter" value={item.slug} defaultChecked={item.slug === category.slug || filters.includes(item.slug)} disabled={item.slug === category.slug} />
+    <input type="checkbox" name="filter" value={item.slug} defaultChecked={item.slug === category.slug || filters.includes(item.slug)} disabled={item.slug === category.slug} onChange={(event) => event.currentTarget.form.requestSubmit()} />
     <span>{item.name}{item.slug === category.slug && " (categoría actual)"}</span><span className={styles.filterCount}>{counts[item.slug]}</span>
   </label>;
   return <aside className={styles.sidebar}><h2><FiSearch /> Filtra recursos</h2>
