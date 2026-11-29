@@ -2,10 +2,10 @@ const http = require("node:http");
 const { spawn } = require("node:child_process");
 const assert = require("node:assert/strict");
 
-const categories = [{ name: "Infantil", slug: "infantil" }, { name: "Matemáticas", slug: "matematicas" }];
+const categories = [{ name: "Infantil", slug: "infantil" }, { name: "Matemáticas", slug: "matematicas" }, { name: "Arte", slug: "arte" }, { name: "Inglés", slug: "ingles" }];
 const articles = Array.from({ length: 13 }, (_, i) => ({ title: `Ficha ${i}`, slug: `ficha-${i}`, excerpt: "Resumen", contentHtml: "<p>Contenido</p>", publishedAt: "2026-01-01T12:00:00.000Z", category: categories[1] }));
 articles.push({ title: "Ficha anidada", slug: "educacion/ficha-anidada", excerpt: "Resumen", contentHtml: "<p>Contenido</p>", publishedAt: "2026-01-01T12:00:00.000Z", category: null });
-const assignments = articles.map(({ slug }) => ({ slug, categories }));
+const assignments = articles.map(({ slug }, i) => ({ slug, categories: categories.slice(0, i === 0 ? 3 : 2) }));
 assignments[assignments.length - 1].categories = [];
 const backend = http.createServer((req, res) => {
   res.setHeader("Content-Type", "application/json");
@@ -32,6 +32,14 @@ async function main() {
   assert.equal(data.props.pageProps.listing.total, 13);
   assert.equal(data.props.pageProps.listing.pages, 2);
   assert.equal(data.props.pageProps.listing.articles.length, 12);
+  const filtered = await (await fetch("http://127.0.0.1:39872/infantil/?filter=matematicas&filter=arte")).text();
+  const filteredData = JSON.parse(filtered.match(/<script id="__NEXT_DATA__" type="application\/json">(.*?)<\/script>/)[1]);
+  assert.equal(filteredData.props.pageProps.listing.total, 1);
+  assert.equal(filteredData.props.pageProps.counts.arte, 13);
+  assert.equal(filteredData.props.pageProps.counts.matematicas, 1);
+  assert.match(filtered, /Aplicar filtros/);
+  const empty = await (await fetch("http://127.0.0.1:39872/matematicas/?filter=ingles")).text();
+  assert.match(empty, /No hay recursos que coincidan/);
   const second = await fetch("http://127.0.0.1:39872/infantil/?page=2", { redirect: "manual" });
   assert.equal(second.status, 200);
   const secondHtml = await second.text();
@@ -57,7 +65,7 @@ async function main() {
     assert.equal(redirect.status, 308, path);
     assert.ok(!new URL(redirect.headers.get("location"), "http://localhost").pathname.endsWith("/"), `${path} -> ${redirect.headers.get("location")}`);
   }
-  assert.deepEqual((await (await fetch("http://127.0.0.1:39872/api/categories")).json()).categories.map((c) => c.slug), ["infantil", "matematicas"]);
+  assert.deepEqual((await (await fetch("http://127.0.0.1:39872/api/categories")).json()).categories.map((c) => c.slug), ["infantil", "matematicas", "arte", "ingles"]);
   const home = await (await fetch("http://127.0.0.1:39872/")).text();
   assert.ok(home.includes('href="/buscar?q=Familias"'), "Missing categories keep their search link");
   console.log("Category routes and pagination: OK");

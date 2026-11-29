@@ -17,8 +17,8 @@ function serializeDate(value) {
   return value instanceof Date ? value.toISOString() : value || null;
 }
 
-export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending, category, listing }) {
-  if (category) return <CategoryPage category={category} listing={listing} />;
+export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending, category, listing, categories, filters, counts }) {
+  if (category) return <CategoryPage category={category} listing={listing} categories={categories} filters={filters} counts={counts} />;
   const pageTitle = staticTopic?.title || post?.title || "Web del Maestro";
   const pageDescription =
     staticTopic?.description ||
@@ -116,14 +116,19 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
   if (!post && !staticTopic) {
     if (!fullSlug.includes("/")) {
       const { getCategories, getArticleCategories } = await import("@/lib/adminpanel");
-      const { paginateCategory } = await import("@/lib/category-utils");
-      const category = (await getCategories()).find((item) => item.slug === fullSlug);
+      const { paginateCategory, categoryFilterCounts } = await import("@/lib/category-utils");
+      const categories = await getCategories();
+      const category = categories.find((item) => item.slug === fullSlug);
       if (category) {
         if (!hasTrailingSlash) return { redirect: { destination: `/${fullSlug}/${suffix}`, permanent: true } };
         const assignments = await getArticleCategories();
-        const listing = paginateCategory(articles, category.slug, query.page, 12, assignments);
+        const requested = query.filter === undefined ? [] : Array.isArray(query.filter) ? query.filter : [query.filter];
+        const known = new Set(categories.map((item) => item.slug));
+        const filters = [...new Set(requested.filter((item) => typeof item === "string" && known.has(item) && item !== category.slug))].sort();
+        const listing = paginateCategory(articles, category.slug, query.page, 12, assignments, filters);
         if (!listing) return { notFound: true };
-        return { props: { category, listing: { ...listing, articles: postCards(listing.articles) } } };
+        const counts = categoryFilterCounts(articles, category.slug, filters, categories, assignments);
+        return { props: { category, categories, filters, counts, listing: { ...listing, articles: postCards(listing.articles) } } };
       }
     }
     if (hasTrailingSlash) return { redirect: { destination: `/${fullSlug}${suffix}`, permanent: true } };
