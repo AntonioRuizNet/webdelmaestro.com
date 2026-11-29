@@ -1,4 +1,6 @@
 import AdPlacement from "@/components/AdPlacement";
+import RelatedResources from "@/components/RelatedResources";
+import SharePost from "@/components/SharePost";
 // pages/[...slug].js
 import Head from "next/head";
 import { ResourceNav } from "@/components/ResourceLayout";
@@ -73,6 +75,7 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
               <div className="post-content" dangerouslySetInnerHTML={{ __html: post.body || "" }} />
             </>
           )}
+          {post && <><SharePost title={pageTitle} url={canonicalUrl} /><RelatedResources posts={trending} currentSlug={post.slug} /></>}
         </article>
 
         <div className={styles.postAside}>
@@ -112,7 +115,8 @@ export async function getServerSideProps({ params, res }) {
   let safePost = null;
 
   if (post) {
-    let cleanedBody = post.body || "";
+    const { cleanPostWidgets } = await import("@/lib/cleanPostWidgets");
+    const cleanedBody = post.source === "static" ? post.body || "" : cleanPostWidgets(post.body || "");
 
     safePost = {
       ...post,
