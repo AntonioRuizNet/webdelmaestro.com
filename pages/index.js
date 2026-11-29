@@ -7,16 +7,17 @@ import styles from "@/styles/Home.module.css";
 import { getSeasonalTerm } from "@/lib/functions";
 import { postCards, searchPosts } from "@/lib/public-articles";
 import { getPublishedArticles } from "@/lib/adminpanel";
+import { getSiteConfig } from "@/lib/site-config";
 import { getStaticTopicsForHome } from "@/data/staticArticles";
 
 export async function getServerSideProps({ res }) {
   res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=15");
-  const articles = await getPublishedArticles();
+  const [articles, siteConfig] = await Promise.all([getPublishedArticles(), getSiteConfig()]);
   const [trending, interesting] = await Promise.all([
     searchPosts({ articles, term: getSeasonalTerm(), column: "title", limit: 4, random: true, exclude: ["educacion/"] }),
     searchPosts({ articles, term: "", column: "title", limit: 16, random: true, exclude: ["educacion/"] }),
   ]);
-  return { props: { trending: postCards(trending), interesting: postCards(interesting), printableTopics: getStaticTopicsForHome({ limit: 9, articlesPerTopic: 3, randomTopics: true, randomArticles: true }) } };
+  return { props: { siteConfig, trending: postCards(trending), interesting: postCards(interesting), printableTopics: getStaticTopicsForHome({ limit: 9, articlesPerTopic: 3, randomTopics: true, randomArticles: true }) } };
 }
 const stages = [["Infantil", "Recursos lúdicos y creativos (3–6 años)", "infantil-caballito.png"], ["Primaria", "Fichas y actividades para todas las áreas (6–12 años)", "primaria-mochila.png"], ["Familias", "Recursos y consejos para aprender en casa", "familias.png"]];
 const subjects = [["Matemáticas", "matematicas.png"], ["Lengua", "lengua.png"], ["Inglés", "ingles.png"], ["Ciencias", "ciencias.png"], ["Arte", "arte.png"], ["Educación Física", "educacion-fisica.png"], ["Atención", "atencion.png"], ["Valores", "valores.png"]];
@@ -24,9 +25,9 @@ const collections = [["Vuelta al cole", "Materiales esenciales para empezar el c
 const search = (term) => `/buscar?q=${encodeURIComponent(term)}`;
 const asset = (name) => `/home/${name}`;
 
-export default function Home({ printableTopics, trending, interesting }) {
+export default function Home({ printableTopics, trending, interesting, siteConfig = {} }) {
   return <>
-    <Head><title>Web del Maestro – Recursos educativos listos para usar</title><meta name="description" content="Fichas, actividades y recursos educativos para Infantil y Primaria." /><link rel="canonical" href="https://webdelmaestro.com/" /></Head>
+    <Head><title>{siteConfig.seoTitle || "Web del Maestro – Recursos educativos listos para usar"}</title><meta name="description" content={siteConfig.seoDescription || "Fichas, actividades y recursos educativos para Infantil y Primaria."} /><link rel="canonical" href="https://webdelmaestro.com/" /></Head>
     <div className={styles.home}>
       <ResourceNav />
       <div className={styles.layout}>

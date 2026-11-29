@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { useSiteConfig } from "@/components/SiteConfig";
 import { useEffect, useState } from "react";
 import { categoryPath } from "@/lib/category-utils";
 import { FiGrid, FiLayers, FiBookOpen, FiSearch } from "react-icons/fi";
 import styles from "./ResourceLayout.module.css";
 
 export function ResourceNav() {
-  return <header className={styles.header}><div className={styles.headerInner}><Link href="/" className={styles.logo}><img src="/home/libro-abierto.png" alt="" />Web del Maestro</Link><a href="https://tablasdemultiplicar.app/" className={styles.tablesLink}>Tablas de multiplicar</a></div></header>;
+  return <header className={styles.header}><div className={styles.headerInner}><Link href="/" className={styles.logo}>{logoUrl ? <img className={styles.brandImage} src={logoUrl} alt="Web del Maestro" /> : <><img src="/home/libro-abierto.png" alt="" />Web del Maestro</>}</Link><a href="https://tablasdemultiplicar.app/" className={styles.tablesLink}>Tablas de multiplicar</a></div></header>;
 }
 const groups = [["Etapa educativa", FiLayers, ["Infantil", "Primaria", "Familias"]], ["Materia / Área", FiBookOpen, ["Matemáticas", "Lengua", "Inglés", "Ciencias", "Arte", "Educación Física"]], ["Tipo de recurso", FiGrid, ["Fichas imprimibles", "Actividades", "Ejercicios", "Tablas y esquemas", "Recursos de aula"]]];
 

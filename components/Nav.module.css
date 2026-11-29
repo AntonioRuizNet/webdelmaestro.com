@@ -197,3 +197,4 @@
     min-height: 62px;
   }
 }
+.brandImage{display:block;width:auto;max-width:220px;max-height:48px;object-fit:contain;object-position:left center}

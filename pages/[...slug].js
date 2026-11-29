@@ -37,13 +37,13 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
     );
   }
 
-  const title = pageTitle;
+  const title = post?.meta_title || pageTitle;
   const description = pageDescription;
 
   return (
     <>
       <Head>
-        <title>{title} | Web del Maestro</title>
+        <title>{post?.meta_title ? title : `${title} | Web del Maestro`}</title>
         <meta name="description" content={description} />
         {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
         <meta property="og:type" content={staticTopic ? "website" : "article"} />
