@@ -96,7 +96,7 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
   if (!slugParam) return { notFound: true };
 
   const fullSlug = Array.isArray(slugParam) ? slugParam.join("/") : slugParam;
-  const [pathname, search = ""] = (resolvedUrl || `/${fullSlug}`).split(/\?(.*)/s, 2);
+  const [, search = ""] = (resolvedUrl || `/${fullSlug}`).split(/\?(.*)/s, 2);
   const hasTrailingSlash = req.headers["x-wdm-trailing-slash"] === "1";
   const suffix = search ? `?${search}` : "";
 

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 // Single-segment paths may be dynamic categories; their redirects are decided
 // by getServerSideProps after resolving existing articles and categories.
-const explicitPages = new Set(["buscar", "login", "register", "forgot-password", "reset-password", "aviso-legal", "politica-de-cookies", "politica-de-privacidad", "sitemap.xml", "404"]);
+const explicitPages = new Set(["api", "generador", "buscar", "login", "register", "forgot-password", "reset-password", "aviso-legal", "politica-de-cookies", "politica-de-privacidad", "sitemap.xml", "404"]);
 
 export function middleware(request) {
   const url = request.nextUrl.clone();
