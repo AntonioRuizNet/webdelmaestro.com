@@ -1,3 +1,4 @@
+import AdPlacement from "@/components/AdPlacement";
 import Head from "next/head";
 import { ResourceNav, ResourceSidebar } from "@/components/ResourceLayout";
 import { FiSearch, FiLayers, FiHash, FiClock, FiTrendingUp, FiEdit3 } from "react-icons/fi";
@@ -37,6 +38,7 @@ export default function Home({ printableTopics, trending, interesting }) {
           </div><img className={styles.heroImage} src={asset("hero-ninos.png")} alt="Niños aprendiendo con libros y material escolar" /></section>
           <section id="etapas" className={styles.section}><h2><span><PiGraduationCap /></span> Explora por etapa educativa</h2><div className={styles.stages}>{stages.map(([name, description, image], i) => <a className={`${styles.stage} ${styles[`stage${i}`]}`} href={search(name)} key={name}><img src={asset(image)} alt="" /><div><h3>{name}</h3><p>{description}</p></div><b>→</b></a>)}</div></section>
           <section id="temas" className={styles.section}><div className={styles.sectionHeading}><h2><span><FiHash /></span> Temas populares</h2><a href="/buscar">Ver todos los temas →</a></div><div className={styles.subjects}>{subjects.map(([name, image]) => <a href={search(name)} key={name}><img src={asset(image)} alt="" /><strong>{name}</strong></a>)}</div></section>
+          <AdPlacement slot="7874295285" />
           <section id="colecciones" className={styles.section}><div className={styles.sectionHeading}><h2><span><FiLayers /></span> Colecciones destacadas</h2><a href="/buscar">Ver más recursos →</a></div><div className={styles.collections}>{collections.map(([name, description, image], i) => <a href={search(name)} className={`${styles.collection} ${styles[`collection${i}`]}`} key={name}><div><h3>{name}</h3><p>{description}</p><span>Ver recursos &nbsp; →</span></div><img src={asset(image)} alt="" /></a>)}</div></section>
         </main>
       </div>

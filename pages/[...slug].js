@@ -1,3 +1,4 @@
+import AdPlacement from "@/components/AdPlacement";
 // pages/[...slug].js
 import Head from "next/head";
 import { ResourceNav } from "@/components/ResourceLayout";
@@ -76,6 +77,7 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
 
         <div className={styles.postAside}>
           <h2><FiTrendingUp /> En tendencia</h2>
+          <AdPlacement slot="5730132770" />
           <CardList posts={trending} gridColumns={1} />
         </div>
       </div>
