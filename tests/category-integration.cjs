@@ -58,6 +58,8 @@ async function main() {
     assert.ok(!new URL(redirect.headers.get("location"), "http://localhost").pathname.endsWith("/"), `${path} -> ${redirect.headers.get("location")}`);
   }
   assert.deepEqual((await (await fetch("http://127.0.0.1:39872/api/categories")).json()).categories.map((c) => c.slug), ["infantil", "matematicas"]);
+  const home = await (await fetch("http://127.0.0.1:39872/")).text();
+  assert.ok(home.includes('href="/buscar?q=Familias"'), "Missing categories keep their search link");
   console.log("Category routes and pagination: OK");
 }
 main().catch((error) => { console.error(error); process.exitCode = 1; }).finally(() => { if (child) child.kill(); backend.close(); });

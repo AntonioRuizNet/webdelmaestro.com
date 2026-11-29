@@ -22,7 +22,9 @@ export function ResourceSidebar() {
   const byName = new Map(categories.map((category) => [category.name.toLocaleLowerCase("es"), category]));
   const grouped = new Set(groups.flatMap(([, , names]) => names.map((name) => name.toLocaleLowerCase("es"))));
   return <aside className={styles.sidebar}><h2><FiSearch /> Explora recursos</h2>{groups.map(([title, Icon, items]) => {
-    const visible = items.map((name) => byName.get(name.toLocaleLowerCase("es"))).filter(Boolean);
-    return visible.length ? <section key={title}><h3><Icon /> {title}</h3>{visible.map((category) => <a key={category.slug} href={categoryPath(category.slug)}>{category.name}</a>)}</section> : null;
+    return <section key={title}><h3><Icon /> {title}</h3>{items.map((name) => {
+      const category = byName.get(name.toLocaleLowerCase("es"));
+      return category ? <a key={name} href={categoryPath(category.slug)}>{category.name}</a> : <Link key={name} href={`/buscar?q=${encodeURIComponent(name)}`}>{name}</Link>;
+    })}</section>;
   })}<section><h3><FiBookOpen /> Categorías</h3>{categories.filter((category) => !grouped.has(category.name.toLocaleLowerCase("es"))).map((category) => <a key={category.slug} href={categoryPath(category.slug)}>{category.name}</a>)}{failed && <p>No se han podido cargar las categorías.</p>}</section></aside>;
 }
