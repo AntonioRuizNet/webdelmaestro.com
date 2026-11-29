@@ -11,12 +11,14 @@ import StaticArticleRenderer from "@/components/StaticArticles/StaticArticleRend
 import StaticTopicPage from "@/components/StaticArticles/StaticTopicPage";
 import { getSeasonalTerm } from "@/lib/functions";
 import BannerTablas from "@/components/BannerTablas";
+import CategoryPage from "@/components/CategoryPage";
 
 function serializeDate(value) {
   return value instanceof Date ? value.toISOString() : value || null;
 }
 
-export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending }) {
+export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending, category, listing }) {
+  if (category) return <CategoryPage category={category} listing={listing} />;
   const pageTitle = staticTopic?.title || post?.title || "Web del Maestro";
   const pageDescription =
     staticTopic?.description ||
@@ -88,12 +90,15 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
   );
 }
 
-export async function getServerSideProps({ params, res }) {
+export async function getServerSideProps({ params, query, req, res, resolvedUrl }) {
   res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=15");
   const slugParam = params?.slug;
   if (!slugParam) return { notFound: true };
 
   const fullSlug = Array.isArray(slugParam) ? slugParam.join("/") : slugParam;
+  const [pathname, search = ""] = (resolvedUrl || `/${fullSlug}`).split(/\?(.*)/s, 2);
+  const hasTrailingSlash = req.headers["x-wdm-trailing-slash"] === "1";
+  const suffix = search ? `?${search}` : "";
 
   // Imports solo en servidor
   const { getPostBySlug, postCards, searchPosts } = await import("@/lib/public-articles");
@@ -109,8 +114,22 @@ export async function getServerSideProps({ params, res }) {
   }
 
   if (!post && !staticTopic) {
+    if (!fullSlug.includes("/")) {
+      const { getCategories, getArticleCategories } = await import("@/lib/adminpanel");
+      const { paginateCategory } = await import("@/lib/category-utils");
+      const category = (await getCategories()).find((item) => item.slug === fullSlug);
+      if (category) {
+        if (!hasTrailingSlash) return { redirect: { destination: `/${fullSlug}/${suffix}`, permanent: true } };
+        const assignments = await getArticleCategories();
+        const listing = paginateCategory(articles, category.slug, query.page, 12, assignments);
+        if (!listing) return { notFound: true };
+        return { props: { category, listing: { ...listing, articles: postCards(listing.articles) } } };
+      }
+    }
+    if (hasTrailingSlash) return { redirect: { destination: `/${fullSlug}${suffix}`, permanent: true } };
     return { notFound: true };
   }
+  if (hasTrailingSlash) return { redirect: { destination: `/${fullSlug}${suffix}`, permanent: true } };
 
   let safePost = null;
 
