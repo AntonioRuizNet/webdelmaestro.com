@@ -1,17 +1,25 @@
+import AdPlacement from "@/components/AdPlacement";
+import RelatedResources from "@/components/RelatedResources";
+import SharePost from "@/components/SharePost";
 // pages/[...slug].js
 import Head from "next/head";
-import Nav from "@/components/Nav";
+import { ResourceNav } from "@/components/ResourceLayout";
+import { FiHome, FiTrendingUp } from "react-icons/fi";
+import styles from "@/styles/Resources.module.css";
 import CardList from "@/components/CardList";
 import StaticArticleRenderer from "@/components/StaticArticles/StaticArticleRenderer";
 import StaticTopicPage from "@/components/StaticArticles/StaticTopicPage";
 import { getSeasonalTerm } from "@/lib/functions";
 import BannerTablas from "@/components/BannerTablas";
+import ArticlePdfDownloads from "@/components/ArticlePdfDownloads";
+import CategoryPage from "@/components/CategoryPage";
 
 function serializeDate(value) {
   return value instanceof Date ? value.toISOString() : value || null;
 }
 
-export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending }) {
+export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending, category, listing, categories, filters, counts }) {
+  if (category) return <CategoryPage category={category} listing={listing} categories={categories} filters={filters} counts={counts} />;
   const pageTitle = staticTopic?.title || post?.title || "Web del Maestro";
   const pageDescription =
     staticTopic?.description ||
@@ -22,7 +30,7 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
   if (!post && !staticTopic) {
     return (
       <div>
-        <Nav />
+        <ResourceNav />
         <div className="container">
           <h1>Post no encontrado</h1>
         </div>
@@ -30,13 +38,13 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
     );
   }
 
-  const title = pageTitle;
+  const title = post?.meta_title || pageTitle;
   const description = pageDescription;
 
   return (
     <>
       <Head>
-        <title>{title} | Web del Maestro</title>
+        <title>{post?.meta_title ? title : `${title} | Web del Maestro`}</title>
         <meta name="description" content={description} />
         {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
         <meta property="og:type" content={staticTopic ? "website" : "article"} />
@@ -54,22 +62,29 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
       </Head>
       <amp-auto-ads type="adsense" data-ad-client="ca-pub-0494029669278178"></amp-auto-ads>
 
-      <Nav />
+      <ResourceNav />
 
-      <div className="container-2col">
-        <article className="container-post">
+      <div className={styles.postLayout}>
+        <article className={styles.article}>
+          <div className={styles.breadcrumbs}><a href="/"><FiHome /> Inicio</a><span>›</span><span>{pageTitle}</span></div>
           <BannerTablas />
           {staticTopic ? (
             <StaticTopicPage topic={staticTopic} />
           ) : post.source === "static" ? (
             <StaticArticleRenderer post={post} />
           ) : (
-            <div className="post-content" dangerouslySetInnerHTML={{ __html: post.body || "" }} />
+            <>
+              {!/<h1(?:\s|>)/i.test(post.body || "") && <h1>{post.title}</h1>}
+              <div className="post-content" dangerouslySetInnerHTML={{ __html: post.body || "" }} />
+              <ArticlePdfDownloads pdfs={post.pdfDownloads} />
+            </>
           )}
+          {post && <><SharePost title={pageTitle} url={canonicalUrl} /><RelatedResources posts={trending} currentSlug={post.slug} /></>}
         </article>
 
-        <div className="container-2col-trending">
-          <h2>En tendencia</h2>
+        <div className={styles.postAside}>
+          <h2><FiTrendingUp /> En tendencia</h2>
+          <AdPlacement slot="5730132770" />
           <CardList posts={trending} gridColumns={1} />
         </div>
       </div>
@@ -77,17 +92,22 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
   );
 }
 
-export async function getServerSideProps({ params, res }) {
-  res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=240");
+export async function getServerSideProps({ params, query, req, res, resolvedUrl }) {
+  res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=15");
   const slugParam = params?.slug;
   if (!slugParam) return { notFound: true };
 
   const fullSlug = Array.isArray(slugParam) ? slugParam.join("/") : slugParam;
+  const [, search = ""] = (resolvedUrl || `/${fullSlug}`).split(/\?(.*)/s, 2);
+  const hasTrailingSlash = req.headers["x-wdm-trailing-slash"] === "1";
+  const suffix = search ? `?${search}` : "";
 
   // Imports solo en servidor
-  const { getPostBySlug, searchPosts } = await import("@/lib/db");
+  const { getPostBySlug, postCards, searchPosts } = await import("@/lib/public-articles");
+  const { getPublishedArticles } = await import("@/lib/adminpanel");
+  const articles = await getPublishedArticles();
 
-  const post = await getPostBySlug(fullSlug);
+  const post = await getPostBySlug(fullSlug, articles);
   let staticTopic = null;
 
   if (!post) {
@@ -96,17 +116,45 @@ export async function getServerSideProps({ params, res }) {
   }
 
   if (!post && !staticTopic) {
+    if (!fullSlug.includes("/")) {
+      const { getCategories, getArticleCategories } = await import("@/lib/adminpanel");
+      const { paginateCategory, categoryFilterCounts, STAGE_SLUGS } = await import("@/lib/category-utils");
+      const categories = await getCategories();
+      const category = categories.find((item) => item.slug === fullSlug);
+      if (category) {
+        if (!hasTrailingSlash) return { redirect: { destination: `/${fullSlug}/${suffix}`, permanent: true } };
+        const assignments = await getArticleCategories();
+        const requested = query.filter === undefined ? [] : Array.isArray(query.filter) ? query.filter : [query.filter];
+        const known = new Set(categories.map((item) => item.slug));
+        const filters = [...new Set(requested.filter((item) => typeof item === "string" && known.has(item) && item !== category.slug && !STAGE_SLUGS.includes(item)))].sort();
+        const listing = paginateCategory(articles, category.slug, query.page, 12, assignments, filters);
+        if (!listing) return { notFound: true };
+        const counts = categoryFilterCounts(articles, category.slug, filters, categories, assignments);
+        return { props: { category, categories, filters, counts, listing: { ...listing, articles: postCards(listing.articles) } } };
+      }
+    }
+    if (hasTrailingSlash) return { redirect: { destination: `/${fullSlug}${suffix}`, permanent: true } };
     return { notFound: true };
   }
+  if (hasTrailingSlash) return { redirect: { destination: `/${fullSlug}${suffix}`, permanent: true } };
 
   let safePost = null;
 
   if (post) {
-    let cleanedBody = post.body || "";
+    const { cleanPostWidgets } = await import("@/lib/cleanPostWidgets");
+    let cleanedBody = post.source === "static" ? post.body || "" : cleanPostWidgets(post.body || "");
+    let pdfDownloads = [];
+    if (post.source !== "static") {
+      const { splitTrailingPdfLinks } = await import("@/lib/pdf/article-pdf-links.cjs");
+      const result = splitTrailingPdfLinks(cleanedBody);
+      cleanedBody = result.html;
+      pdfDownloads = result.pdfs;
+    }
 
     safePost = {
       ...post,
       body: cleanedBody,
+      pdfDownloads,
       created_at: serializeDate(post.created_at),
       published_at: serializeDate(post.published_at),
       modified_at: serializeDate(post.modified_at),
@@ -117,6 +165,7 @@ export async function getServerSideProps({ params, res }) {
 
   const trending = await searchPosts({
     term: getSeasonalTerm(),
+    articles,
     column: "title",
     limit: 6,
     random: true,
@@ -128,7 +177,8 @@ export async function getServerSideProps({ params, res }) {
       post: safePost,
       staticTopic,
       canonicalUrl,
-      trending,
+      trending: postCards(trending),
     },
   };
 }
+

@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSiteConfig } from "@/components/SiteConfig";
 import Generadores from "@/components/Generadores/Generadores";
 import styles from "./Nav.module.css";
 
 export default function Nav() {
+  const { logoUrl } = useSiteConfig();
   const [isOpen, setIsOpen] = useState(false);
   const [topics, setTopics] = useState([]);
 

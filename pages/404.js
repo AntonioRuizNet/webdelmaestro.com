@@ -7,6 +7,9 @@ export default function Custom404() {
 
   useEffect(() => {
     if (router?.asPath) {
+      const path = window.location.pathname;
+      window.__adminpanelNotFoundPath = path;
+      window.dispatchEvent(new CustomEvent("adminpanel:not-found", { detail: { path } }));
       const term = router.asPath.replace("/", "");
       router.replace(`/buscar?q=${encodeURIComponent(term)}`);
     }

@@ -6,8 +6,11 @@ export default function Card({ slug, title, excerpt, featured_image }) {
   const placeholderRef = useRef(null);
   const titleRef = useRef(null);
   const [fontSize, setFontSize] = useState(14);
+  const [imageFailed, setImageFailed] = useState(false);
+  const hasImage = Boolean(featured_image && !imageFailed);
+  useEffect(() => { setImageFailed(false); }, [featured_image]);
   useEffect(() => {
-    if (featured_image || !placeholderRef.current || !titleRef.current) return;
+    if (hasImage || !placeholderRef.current || !titleRef.current) return;
     const fit = () => {
       const box = placeholderRef.current;
       const text = titleRef.current;
@@ -24,7 +27,7 @@ export default function Card({ slug, title, excerpt, featured_image }) {
     const observer = new ResizeObserver(fit);
     observer.observe(placeholderRef.current);
     return () => observer.disconnect();
-  }, [featured_image, title]);
+  }, [hasImage, title]);
   const shortExcerpt = excerpt && excerpt.length > 140 ? excerpt.slice(0, 137) + "..." : excerpt || "";
 
   const href = `/${slug}`; // ej: "educacion/dictados-6o-primaria"
@@ -33,8 +36,8 @@ export default function Card({ slug, title, excerpt, featured_image }) {
     <Link href={href} className={styles.card}>
       <article className={styles.inner}>
         <div className={styles.imageWrapper}>
-          {featured_image ? (
-            <img src={featured_image} alt={title} className={styles.image} loading="lazy" />
+          {hasImage ? (
+            <img src={featured_image} alt={title} className={styles.image} loading="lazy" onError={() => setImageFailed(true)} />
           ) : (
             <div ref={placeholderRef} className={styles.placeholder} aria-hidden="true"><span ref={titleRef} style={{ fontSize }}>{title}</span></div>
           )}

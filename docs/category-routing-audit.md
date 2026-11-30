@@ -1,0 +1,11 @@
+# Auditoría de categorías
+
+Comprobación de las API públicas el 29 de noviembre de 2026: 2.016 entradas y 11 categorías existentes. Ninguna de las categorías existentes coincide con un slug de artículo o una ruta de página publicada. De los 14 slugs solicitados, `matematicas` ya existe; `infantil` coincide con una entrada importada.
+
+La entrada `infantil` se titula «Categoría: INFANTIL», su `publishedAt` es nulo y contiene el fragmento de una antigua página de categoría con un enlace a un artículo. La web devuelve actualmente 404 para `/infantil/` porque excluye entradas sin fecha. El contenido permanece íntegro en AdminPanel; cuando exista la categoría `infantil` su página puede ocupar esa ruta sin ocultar una página actualmente publicada. Si se asigna fecha a esa entrada en el futuro, la resolución prioriza el artículo y se debe detectar y resolver la colisión antes de publicarlo.
+
+Los slugs reservados por páginas de Next.js no pueden usarse para categorías. La comprobación debe repetirse después de crear las nuevas categorías, tanto contra todas las entradas como contra las páginas del panel y las rutas locales. Las asignaciones múltiples requieren `GET /api/v1/public/{siteKey}/article-categories`: `{articles:[{slug,categories:[{name,slug}]}]}`. El cliente web falla explícitamente si la consulta no está disponible.
+
+Mientras una de las 14 categorías solicitadas no exista en el panel, el menú conserva su enlace de búsqueda anterior; al aparecer la categoría, lo sustituye por el enlace a su listado sin requerir cambios adicionales en la web. El 29 de noviembre la API adicional devolvió HTTP 200 y 2.016 entradas; la prueba de la categoría Matemáticas con datos reales devolvió 137 artículos publicables y su ficha respondió correctamente.
+
+Next.js redirige por defecto las rutas con barra final a la versión sin barra. El middleware conserva la barra de rutas de un segmento hasta que la página resuelve si son categoría o artículo; los artículos y demás rutas vuelven a su formato anterior sin barra. Las categorías usan enlaces HTML para evitar la normalización de enlaces del router de Next. La integración local prueba consultas, redirecciones y rutas anidadas; el middleware debe verificarse también tras el despliegue y frente a la configuración real del proxy.

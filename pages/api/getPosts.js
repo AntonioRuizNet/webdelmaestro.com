@@ -1,4 +1,4 @@
-import { searchPosts } from "@/lib/db";
+import { searchPosts } from "@/lib/public-articles";
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
