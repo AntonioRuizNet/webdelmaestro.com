@@ -1,5 +1,5 @@
 "use strict";
-const tools = Object.freeze({ reservations: false, quotes_orders: false, products: false, shopify: false, assistant: false, galleries: true, projects: false, career: false });
+const tools = Object.freeze({ reservations: false, quotes_orders: false, products: false, shopify: false, assistant: true, galleries: true, projects: false, career: false });
 async function reportCapabilities(env = process.env, request = fetch) {
   if (!env.SITE_KEY || !env.SITE_SECRET) return { ok: false, reason: "SITE_KEY o SITE_SECRET no configurados" };
   try {
