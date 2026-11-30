@@ -11,6 +11,7 @@ import StaticArticleRenderer from "@/components/StaticArticles/StaticArticleRend
 import StaticTopicPage from "@/components/StaticArticles/StaticTopicPage";
 import { getSeasonalTerm } from "@/lib/functions";
 import BannerTablas from "@/components/BannerTablas";
+import ArticlePdfDownloads from "@/components/ArticlePdfDownloads";
 import CategoryPage from "@/components/CategoryPage";
 
 function serializeDate(value) {
@@ -75,6 +76,7 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
             <>
               {!/<h1(?:\s|>)/i.test(post.body || "") && <h1>{post.title}</h1>}
               <div className="post-content" dangerouslySetInnerHTML={{ __html: post.body || "" }} />
+              <ArticlePdfDownloads pdfs={post.pdfDownloads} />
             </>
           )}
           {post && <><SharePost title={pageTitle} url={canonicalUrl} /><RelatedResources posts={trending} currentSlug={post.slug} /></>}
@@ -140,11 +142,19 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
 
   if (post) {
     const { cleanPostWidgets } = await import("@/lib/cleanPostWidgets");
-    const cleanedBody = post.source === "static" ? post.body || "" : cleanPostWidgets(post.body || "");
+    let cleanedBody = post.source === "static" ? post.body || "" : cleanPostWidgets(post.body || "");
+    let pdfDownloads = [];
+    if (post.source !== "static") {
+      const { splitTrailingPdfLinks } = await import("@/lib/pdf/article-pdf-links.cjs");
+      const result = splitTrailingPdfLinks(cleanedBody);
+      cleanedBody = result.html;
+      pdfDownloads = result.pdfs;
+    }
 
     safePost = {
       ...post,
       body: cleanedBody,
+      pdfDownloads,
       created_at: serializeDate(post.created_at),
       published_at: serializeDate(post.published_at),
       modified_at: serializeDate(post.modified_at),
@@ -171,3 +181,4 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
     },
   };
 }
+
