@@ -19,4 +19,5 @@ COPY --from=build /app/public ./public
 COPY --from=build /app/prisma ./prisma
 EXPOSE 3000
 COPY --from=build /app/container-ready.cjs ./container-ready.cjs
+COPY --from=build /app/report-capabilities.cjs ./report-capabilities.cjs
 CMD ["npm", "start"]
