@@ -1,0 +1,11 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const source=fs.readFileSync('lib/adminpanel.js','utf8');
+const match=source.match(/export function panelMediaUrl\(value\) \{[\s\S]*?\n\}/);
+if(!match) throw new Error('No se encontró panelMediaUrl');
+const context={URL, ADMINPANEL_URL:'https://adminpanel.antonioruiz.net', module:{exports:{}}};
+vm.runInNewContext(match[0].replace('export function','function')+'\nmodule.exports=panelMediaUrl;',context);
+const media=context.module.exports;
+test('resuelve imágenes relativas de AdminPanel y conserva URLs absolutas',()=>{assert.equal(media('/api/media/portada.webp'),'https://adminpanel.antonioruiz.net/api/media/portada.webp');assert.equal(media('https://example.com/imagen.jpg'),'https://example.com/imagen.jpg');assert.equal(media(null),null);});
