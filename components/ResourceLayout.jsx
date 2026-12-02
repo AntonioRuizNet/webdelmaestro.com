@@ -13,7 +13,6 @@ const icons = { etapa: FiLayers, materia: FiBookOpen, tipo: FiGrid };
 const groups = FILTER_GROUPS.map(([key, title, names]) => [title, icons[key], names]);
 
 export function CategoryFilters({ category, categories, filters, counts }) {
-  const dialog = useRef(null);
   const byName = new Map(categories.map((item) => [item.name.toLocaleLowerCase("es"), item]));
   const grouped = new Set(groups.flatMap(([, , names]) => names.map((name) => name.toLocaleLowerCase("es"))));
   const option = (item) => <label className={styles.filterOption} key={item.slug}>
@@ -32,9 +31,15 @@ export function CategoryFilters({ category, categories, filters, counts }) {
       {filters.length > 0 && <a className={styles.filterClear} href={categoryPath(category.slug)}>Quitar filtros</a>}
     </form>
   </>;
-  return <><aside className={`${styles.sidebar} ${styles.desktopFilters}`} aria-label="Filtros de recursos">{content}</aside>
-    <div className={styles.mobileFilters}><button className={styles.filterToggle} type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}><FiSearch /> Filtrar recursos{filters.length > 0 && ` (${filters.length})`}</button>
-      <dialog ref={dialog} className={`${styles.sidebar} ${styles.filterDialog}`} aria-label="Filtrar recursos"><button type="button" className={styles.filterClose} aria-label="Cerrar filtros" onClick={() => dialog.current?.close()}>×</button>{content}</dialog>
+  return <ResponsiveFilters label="Filtros de recursos" toggleLabel={`Filtrar recursos${filters.length > 0 ? ` (${filters.length})` : ""}`}>{content}</ResponsiveFilters>;
+}
+
+// En escritorio muestra el panel lateral; en móvil y tablet, un botón que abre el panel en un diálogo.
+function ResponsiveFilters({ label, toggleLabel, children }) {
+  const dialog = useRef(null);
+  return <><aside className={`${styles.sidebar} ${styles.desktopFilters}`} aria-label={label}>{children}</aside>
+    <div className={styles.mobileFilters}><button className={styles.filterToggle} type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}><FiSearch /> {toggleLabel}</button>
+      <dialog ref={dialog} className={`${styles.sidebar} ${styles.filterDialog}`} aria-label={label}><button type="button" className={styles.filterClose} aria-label="Cerrar filtros" onClick={() => dialog.current?.close()}>×</button>{children}</dialog>
     </div></>;
 }
 export function ResourceSidebar() {
@@ -50,10 +55,10 @@ export function ResourceSidebar() {
   }, []);
   const byName = new Map(categories.map((category) => [category.name.toLocaleLowerCase("es"), category]));
   const grouped = new Set(groups.flatMap(([, , names]) => names.map((name) => name.toLocaleLowerCase("es"))));
-  return <aside className={styles.sidebar}><h2><FiSearch /> Explora recursos</h2>{groups.map(([title, Icon, items]) => {
+  return <ResponsiveFilters label="Explora recursos" toggleLabel="Explorar recursos"><h2><FiSearch /> Explora recursos</h2>{groups.map(([title, Icon, items]) => {
     return <section key={title}><h3><Icon /> {title}</h3>{items.map((name) => {
       const category = byName.get(name.toLocaleLowerCase("es"));
       return category ? <a key={name} href={categoryPath(category.slug)}>{category.name}</a> : <Link key={name} href={`/buscar?q=${encodeURIComponent(name)}`}>{name}</Link>;
     })}</section>;
-  })}<section><h3><FiBookOpen /> Categorías</h3>{categories.filter((category) => !grouped.has(category.name.toLocaleLowerCase("es"))).map((category) => <a key={category.slug} href={categoryPath(category.slug)}>{category.name}</a>)}{failed && <p>No se han podido cargar las categorías.</p>}</section></aside>;
+  })}<section><h3><FiBookOpen /> Categorías</h3>{categories.filter((category) => !grouped.has(category.name.toLocaleLowerCase("es"))).map((category) => <a key={category.slug} href={categoryPath(category.slug)}>{category.name}</a>)}{failed && <p>No se han podido cargar las categorías.</p>}</section></ResponsiveFilters>;
 }
