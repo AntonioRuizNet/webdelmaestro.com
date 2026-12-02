@@ -1,0 +1,36 @@
+{
+  "titulo": "Colores en inglés",
+  "categoria": "INGLÉS · EDUCACIÓN INFANTIL",
+  "subtitulo": "Escucha, juega y practica con los colores",
+  "imagen_portada": "galeria/ejemplos/paleta.webp",
+  "estilo": {
+    "color_principal": "#087f8c",
+    "color_texto": "#193b4d",
+    "color_lineas": "#98c4cb",
+    "margen_mm": 10,
+    "tamano_texto": 12,
+    "pie": "Material gratuito de webdelmaestro.com. Prohibida su venta."
+  },
+  "paginas": [
+    {"encabezado": "Mis primeros colores", "titulo": "Escucha y repite", "actividades": [
+      {"tipo": "texto", "instruccion": "Un adulto lee las palabras. Señala cada color en tus ceras.", "texto": "RED: rojo   ·   BLUE: azul   ·   YELLOW: amarillo   ·   GREEN: verde"},
+      {"tipo": "imagen", "archivo": "galeria/ejemplos/paleta.webp", "alto_mm": 43},
+      {"tipo": "dibujo", "instruccion": "Dibuja algo rojo y di RED en voz alta.", "alto_mm": 55}
+    ]},
+    {"encabezado": "Colorea y escucha", "titulo": "Busca tus ceras", "actividades": [
+      {"tipo": "dibujo", "instruccion": "Dibuja una pelota y coloréala de BLUE (azul).", "alto_mm": 48},
+      {"tipo": "imagen", "archivo": "galeria/ejemplos/paleta.webp", "alto_mm": 32},
+      {"tipo": "dibujo", "instruccion": "Dibuja una hoja y coloréala de GREEN (verde).", "alto_mm": 48}
+    ]},
+    {"encabezado": "Encuentra la palabra", "titulo": "Rodea o señala", "actividades": [
+      {"tipo": "opciones", "instruccion": "Un adulto lee los nombres. Señala cuál significa amarillo.", "elementos": ["RED", "YELLOW", "BLUE"]},
+      {"tipo": "imagen", "archivo": "galeria/ejemplos/paleta.webp", "alto_mm": 32},
+      {"tipo": "opciones", "instruccion": "Señala cuál significa rojo.", "elementos": ["GREEN", "BLUE", "RED"]}
+    ]},
+    {"encabezado": "Jugamos con colores", "titulo": "Completa y dibuja", "actividades": [
+      {"tipo": "casillas", "instruccion": "Un adulto lee la serie. En las casillas vacías, dibuja los colores que siguen.", "elementos": ["RED", "BLUE", "RED", "BLUE", null, null]},
+      {"tipo": "imagen", "archivo": "galeria/ejemplos/paleta.webp", "alto_mm": 32},
+      {"tipo": "dibujo", "instruccion": "Dibuja tu objeto favorito y señala sus colores.", "alto_mm": 55}
+    ]}
+  ]
+}

@@ -44,3 +44,11 @@ urlsAnalytics2.js
 urlsAnalytics3.js
 importador.js
 getArticleContent.js
+
+# Archivos locales del taller editorial
+/taller-editorial/galeria/
+/taller-editorial/salidas/
+
+# Salidas generadas y temporales
+/output/
+/tmp/
