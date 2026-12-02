@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const source = await readFile(new URL("../lib/category-utils.js", import.meta.url), "utf8");
-const { categoryConflict, categoryPath, paginateCategory, validCategory, categoryFilterCounts, categoryPageUrl } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
+const { categoryConflict, categoryPath, paginateCategory, validCategory, categoryFilterCounts, categoryPageUrl, filterGroupResolver } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
 
 test("paginates only matching articles in a deterministic order", () => {
   const articles = Array.from({ length: 25 }, (_, index) => ({ slug: `recurso-${String(index).padStart(2, "0")}`, category: { slug: "infantil" }, published_at: "2026-01-01" }));
@@ -36,12 +36,29 @@ test("includes assignments to several categories without duplicating articles", 
   assert.equal(paginateCategory(articles, "arte", undefined, 12, assignments).total, 0);
 });
 
-test("intersects filters and counts each option with the other selected filters", () => {
-  const articles = ["a", "b", "c"].map((slug) => ({ slug }));
-  const assignments = new Map([["a", ["base", "arte", "primaria"]], ["b", ["base", "arte"]], ["c", ["base", "primaria"]]]);
-  const categories = ["base", "arte", "primaria", "ingles"].map((slug) => ({ slug }));
-  assert.equal(paginateCategory(articles, "base", "1", 12, assignments, ["arte", "primaria"]).total, 1);
-  assert.equal(paginateCategory(articles, "base", "1", 12, assignments, ["ingles"]).total, 0);
-  assert.deepEqual(categoryFilterCounts(articles, "base", ["arte", "primaria"], categories, assignments), { base: 1, arte: 2, primaria: 2, ingles: 0 });
+test("keeps the stage mandatory, ORs options within a group and ANDs across groups", () => {
+  const articles = ["a", "b", "c", "d", "e"].map((slug) => ({ slug }));
+  const assignments = new Map([
+    ["a", ["infantil", "arte", "fichas-imprimibles"]],
+    ["b", ["infantil", "arte"]],
+    ["c", ["infantil", "lengua", "fichas-imprimibles"]],
+    ["d", ["primaria", "arte", "fichas-imprimibles"]],
+    ["e", ["infantil", "lengua", "pascua"]],
+  ]);
+  const categories = [["infantil", "Infantil"], ["primaria", "Primaria"], ["arte", "Arte"], ["lengua", "Lengua"], ["ingles", "Inglés"], ["fichas-imprimibles", "Fichas imprimibles"], ["pascua", "Pascua"]].map(([slug, name]) => ({ slug, name }));
+  const groupOf = filterGroupResolver(categories);
+  const total = (filters) => paginateCategory(articles, "infantil", "1", 12, assignments, filters, groupOf).total;
+  assert.equal(total([]), 4);
+  assert.equal(total(["arte"]), 2);
+  assert.equal(total(["arte", "lengua"]), 4);
+  assert.equal(total(["arte", "lengua", "fichas-imprimibles"]), 2);
+  assert.equal(total(["fichas-imprimibles", "pascua"]), 0);
+  assert.equal(total(["ingles"]), 0);
+  const counts = categoryFilterCounts(articles, "infantil", ["arte", "fichas-imprimibles"], categories, assignments, groupOf);
+  assert.equal(counts.arte, 1);
+  assert.equal(counts.lengua, 1);
+  assert.equal(counts["fichas-imprimibles"], 1);
+  assert.equal(counts.pascua, 0);
+  assert.equal(counts.primaria, 0);
   assert.equal(categoryPageUrl("base", ["arte", "primaria"], 2), "/base/?filter=arte&filter=primaria&page=2");
 });

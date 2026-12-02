@@ -118,7 +118,7 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
   if (!post && !staticTopic) {
     if (!fullSlug.includes("/")) {
       const { getCategories, getArticleCategories } = await import("@/lib/adminpanel");
-      const { paginateCategory, categoryFilterCounts, STAGE_SLUGS } = await import("@/lib/category-utils");
+      const { paginateCategory, categoryFilterCounts, filterGroupResolver, STAGE_SLUGS } = await import("@/lib/category-utils");
       const categories = await getCategories();
       const category = categories.find((item) => item.slug === fullSlug);
       if (category) {
@@ -127,9 +127,10 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
         const requested = query.filter === undefined ? [] : Array.isArray(query.filter) ? query.filter : [query.filter];
         const known = new Set(categories.map((item) => item.slug));
         const filters = [...new Set(requested.filter((item) => typeof item === "string" && known.has(item) && item !== category.slug && !STAGE_SLUGS.includes(item)))].sort();
-        const listing = paginateCategory(articles, category.slug, query.page, 12, assignments, filters);
+        const groupOf = filterGroupResolver(categories);
+        const listing = paginateCategory(articles, category.slug, query.page, 12, assignments, filters, groupOf);
         if (!listing) return { notFound: true };
-        const counts = categoryFilterCounts(articles, category.slug, filters, categories, assignments);
+        const counts = categoryFilterCounts(articles, category.slug, filters, categories, assignments, groupOf);
         return { props: { category, categories, filters, counts, listing: { ...listing, articles: postCards(listing.articles) } } };
       }
     }

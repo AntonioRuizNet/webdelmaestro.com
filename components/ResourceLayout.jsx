@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useSiteConfig } from "@/components/SiteConfig";
 import { useEffect, useRef, useState } from "react";
-import { categoryPath, categoryPageUrl } from "@/lib/category-utils";
+import { categoryPath, categoryPageUrl, FILTER_GROUPS, STAGE_SLUGS } from "@/lib/category-utils";
 import { FiGrid, FiLayers, FiBookOpen, FiSearch } from "react-icons/fi";
 import styles from "./ResourceLayout.module.css";
 
@@ -9,7 +9,8 @@ export function ResourceNav() {
   const { logoUrl } = useSiteConfig();
   return <header className={styles.header}><div className={styles.headerInner}><Link href="/" className={styles.logo}>{logoUrl ? <img className={styles.brandImage} src={logoUrl} alt="Web del Maestro" /> : <><img src="/home/libro-abierto.png" alt="" />Web del Maestro</>}</Link><a href="https://tablasdemultiplicar.app/" className={styles.tablesLink}>Tablas de multiplicar</a></div></header>;
 }
-const groups = [["Etapa educativa", FiLayers, ["Infantil", "Primaria", "Familias"]], ["Materia / Área", FiBookOpen, ["Matemáticas", "Lengua", "Inglés", "Ciencias", "Arte", "Educación Física"]], ["Tipo de recurso", FiGrid, ["Fichas imprimibles", "Actividades", "Ejercicios", "Tablas y esquemas", "Recursos de aula"]]];
+const icons = { etapa: FiLayers, materia: FiBookOpen, tipo: FiGrid };
+const groups = FILTER_GROUPS.map(([key, title, names]) => [title, icons[key], names]);
 
 export function CategoryFilters({ category, categories, filters, counts }) {
   const dialog = useRef(null);
@@ -19,10 +20,13 @@ export function CategoryFilters({ category, categories, filters, counts }) {
     <input type="checkbox" name="filter" value={item.slug} defaultChecked={item.slug === category.slug || filters.includes(item.slug)} disabled={item.slug === category.slug} onChange={(event) => event.currentTarget.form.requestSubmit()} />
     <span>{item.name}{item.slug === category.slug && " (categoría actual)"}</span><span className={styles.filterCount}>{counts[item.slug]}</span>
   </label>;
+  // Al cambiar de etapa se conservan los filtros; si la página actual no es una etapa, pasa a ser un filtro más.
+  const carried = STAGE_SLUGS.includes(category.slug) ? filters : [...new Set([category.slug, ...filters])].sort();
+  const stageUrl = (slug) => categoryPageUrl(slug, carried.filter((filter) => filter !== slug));
   const content = <><h2><FiSearch /> Filtra recursos</h2>
-    <p className={styles.filterHint}>Combina filtros. Cada número indica cuántos resultados habrá al activar o quitar esa opción.</p>
+    <p className={styles.filterHint}>Elige primero la etapa. Las opciones de un mismo grupo se suman y los grupos se combinan entre sí. Cada número indica los recursos de esa opción con el resto de filtros.</p>
     <form action={categoryPath(category.slug)} method="get">
-      {groups.map(([title, Icon, names], index) => <section key={title}><h3><Icon /> {title}</h3>{names.map((name) => byName.get(name.toLocaleLowerCase("es"))).filter(Boolean).map((item) => index === 0 ? <a key={item.slug} className={styles.stageLink} href={categoryPageUrl(item.slug, filters.filter((filter) => filter !== item.slug))} aria-current={category.slug === item.slug ? "page" : undefined}>{item.name}</a> : option(item))}</section>)}
+      {groups.map(([title, Icon, names], index) => <section key={title}><h3><Icon /> {title}</h3>{names.map((name) => byName.get(name.toLocaleLowerCase("es"))).filter(Boolean).map((item) => index === 0 ? <a key={item.slug} className={styles.stageLink} href={stageUrl(item.slug)} aria-current={category.slug === item.slug ? "page" : undefined}>{item.name}</a> : option(item))}</section>)}
       <section><h3><FiBookOpen /> Categorías</h3>{categories.filter((item) => !grouped.has(item.name.toLocaleLowerCase("es"))).map(option)}</section>
       <button className={styles.filterApply} type="submit">Aplicar filtros</button>
       {filters.length > 0 && <a className={styles.filterClear} href={categoryPath(category.slug)}>Quitar filtros</a>}
