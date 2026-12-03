@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 const source = await readFile(new URL("../lib/legacy-redirect.js", import.meta.url), "utf8");
 const { legacyRedirect } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
 
-const articles = new Set(["la-comunicacion", "dibujos-para-recortar", "fichas/sentido-del-gusto/ejemplos", "palabras-con-ñ", "tablas-de-multiplicar"]);
+const articles = new Set(["educacion/material-santillana", "la-comunicacion", "dibujos-para-recortar", "fichas/sentido-del-gusto/ejemplos", "palabras-con-ñ", "tablas-de-multiplicar"]);
 const find = (slug) => (articles.has(slug) ? slug : null);
 
 test("redirige al mismo contenido", () => {
@@ -13,6 +13,7 @@ test("redirige al mismo contenido", () => {
   assert.equal(legacyRedirect("/educacion/la-comunicacion", find), "/la-comunicacion");
   assert.equal(legacyRedirect("/educacion/la-comunicacion/amp", find), "/la-comunicacion");
   assert.equal(legacyRedirect("/primer-ciclo/tablas-de-multiplicar", find), "/tablas-de-multiplicar");
+  assert.equal(legacyRedirect("/educacion/material-santillana/material-santillana-6", find), "/educacion/material-santillana");
   assert.equal(legacyRedirect("/fichas/sentido-del-gusto/ejemplos/imagen-1", find), "/fichas/sentido-del-gusto/ejemplos");
   assert.equal(legacyRedirect("/palabras-con-%C3%B1/amp", find), `/${encodeURI("palabras-con-ñ")}`);
 });
