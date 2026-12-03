@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import AdPlacement from "@/components/AdPlacement";
 import RelatedResources from "@/components/RelatedResources";
 import SharePost from "@/components/SharePost";
@@ -13,6 +14,9 @@ import { getSeasonalTerm } from "@/lib/functions";
 import BannerTablas from "@/components/BannerTablas";
 import ArticlePdfDownloads from "@/components/ArticlePdfDownloads";
 import CategoryPage from "@/components/CategoryPage";
+
+// Bloque de anuncio de los artículos (texto, final y columna lateral).
+const ARTICLE_AD_SLOT = "5730132770";
 
 function serializeDate(value) {
   return value instanceof Date ? value.toISOString() : value || null;
@@ -53,14 +57,12 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
         {post?.featured_image && <meta property="og:image" content={post.featured_image} />}
         {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
         <meta property="og:site_name" content="Web del Maestro" />
-        <script async custom-element="amp-auto-ads" src="https://cdn.ampproject.org/v0/amp-auto-ads-0.1.js"></script>
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0494029669278178"
           crossorigin="anonymous"
         ></script>
       </Head>
-      <amp-auto-ads type="adsense" data-ad-client="ca-pub-0494029669278178"></amp-auto-ads>
 
       <ResourceNav />
 
@@ -75,16 +77,22 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
           ) : (
             <>
               {!/<h1(?:\s|>)/i.test(post.body || "") && <h1>{post.title}</h1>}
-              <div className="post-content" dangerouslySetInnerHTML={{ __html: post.body || "" }} />
+              {/* Texto del artículo con anuncios intercalados (ver lib/ad-layout.js) */}
+              <div className="post-content">{(post.bodyChunks || [post.body || ""]).map((chunk, index) => <Fragment key={`${post.slug}-${index}`}>
+                {index > 0 && <AdPlacement slot={ARTICLE_AD_SLOT} />}
+                <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: chunk }} />
+              </Fragment>)}</div>
               <ArticlePdfDownloads pdfs={post.pdfDownloads} />
             </>
           )}
+          {/* Anuncio al terminar el contenido, separado de los botones de compartir */}
+          {(post || staticTopic) && <AdPlacement key={`fin-${post?.slug || staticTopic?.slug}`} slot={ARTICLE_AD_SLOT} />}
           {post && <><SharePost title={pageTitle} url={canonicalUrl} /><RelatedResources posts={trending} currentSlug={post.slug} /></>}
         </article>
 
         <div className={styles.postAside}>
           <h2><FiTrendingUp /> En tendencia</h2>
-          <AdPlacement slot="5730132770" />
+          <AdPlacement key={`lateral-${post?.slug || staticTopic?.slug}`} slot={ARTICLE_AD_SLOT} />
           <CardList posts={trending} gridColumns={1} />
         </div>
       </div>
@@ -152,9 +160,11 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
       pdfDownloads = result.pdfs;
     }
 
+    const { splitForAds } = await import("@/lib/ad-layout");
     safePost = {
       ...post,
       body: cleanedBody,
+      bodyChunks: post.source === "static" ? null : splitForAds(cleanedBody),
       pdfDownloads,
       created_at: serializeDate(post.created_at),
       published_at: serializeDate(post.published_at),

@@ -323,3 +323,6 @@ select {
   border-radius: 0.6rem;
   font: inherit;
 }
+
+/* Oculta el hueco de AdSense cuando Google no tiene anuncio que mostrar */
+.ad-placement:has(ins.adsbygoogle[data-ad-status="unfilled"]){display:none}

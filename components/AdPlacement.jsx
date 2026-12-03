@@ -17,7 +17,7 @@ export default function AdPlacement({ slot }) {
     }
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (error) { console.error("AdSense:", error); }
   }, []);
-  return <aside aria-label="Publicidad" style={{ margin: "32px 0", overflow: "hidden" }}>
+  return <aside className="ad-placement" aria-label="Publicidad" style={{ margin: "32px 0", overflow: "hidden" }}>
     <div style={{ color: "#666", fontSize: "12px", textAlign: "center" }}>Publicidad</div>
     <ins ref={ad} className="adsbygoogle" style={{ display: "block" }} data-ad-client={client} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true" />
   </aside>;
