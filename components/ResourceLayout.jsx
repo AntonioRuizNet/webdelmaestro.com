@@ -19,14 +19,26 @@ export function CategoryFilters({ category, categories, filters, counts }) {
     <input type="checkbox" name="filter" value={item.slug} defaultChecked={item.slug === category.slug || filters.includes(item.slug)} disabled={item.slug === category.slug} onChange={(event) => event.currentTarget.form.requestSubmit()} />
     <span>{item.name}{item.slug === category.slug && " (categoría actual)"}</span><span className={styles.filterCount}>{counts[item.slug]}</span>
   </label>;
+  // Oculta las opciones sin recursos con la etapa y los filtros actuales. Los recuentos se calculan en cada
+  // visita, así que la opción vuelve a aparecer en cuanto haya un artículo. Las marcadas se muestran siempre.
+  const visible = (item) => item.slug === category.slug || filters.includes(item.slug) || counts[item.slug] > 0;
+  const optionSection = (key, title, Icon, items) => {
+    const shown = items.filter(visible);
+    return shown.length > 0 && <section key={key}><h3><Icon /> {title}</h3>{shown.map(option)}</section>;
+  };
   // Al cambiar de etapa se conservan los filtros; si la página actual no es una etapa, pasa a ser un filtro más.
   const carried = STAGE_SLUGS.includes(category.slug) ? filters : [...new Set([category.slug, ...filters])].sort();
   const stageUrl = (slug) => categoryPageUrl(slug, carried.filter((filter) => filter !== slug));
   const content = <><h2><FiSearch /> Filtra recursos</h2>
-    <p className={styles.filterHint}>Elige primero la etapa. Las opciones de un mismo grupo se suman y los grupos se combinan entre sí. Cada número indica los recursos de esa opción con el resto de filtros.</p>
+    <p className={styles.filterHint}>Elige primero la etapa. Las opciones de un mismo grupo se suman y los grupos se combinan entre sí. Cada número indica los recursos de esa opción con el resto de filtros; las opciones sin recursos no se muestran.</p>
     <form action={categoryPath(category.slug)} method="get">
-      {groups.map(([title, Icon, names], index) => <section key={title}><h3><Icon /> {title}</h3>{names.map((name) => byName.get(name.toLocaleLowerCase("es"))).filter(Boolean).map((item) => index === 0 ? <a key={item.slug} className={styles.stageLink} href={stageUrl(item.slug)} aria-current={category.slug === item.slug ? "page" : undefined}>{item.name}</a> : option(item))}</section>)}
-      <section><h3><FiBookOpen /> Categorías</h3>{categories.filter((item) => !grouped.has(item.name.toLocaleLowerCase("es"))).map(option)}</section>
+      {groups.map(([title, Icon, names], index) => {
+        const items = names.map((name) => byName.get(name.toLocaleLowerCase("es"))).filter(Boolean);
+        return index === 0
+          ? <section key={title}><h3><Icon /> {title}</h3>{items.map((item) => <a key={item.slug} className={styles.stageLink} href={stageUrl(item.slug)} aria-current={category.slug === item.slug ? "page" : undefined}>{item.name}</a>)}</section>
+          : optionSection(title, title, Icon, items);
+      })}
+      {optionSection("categorias", "Categorías", FiBookOpen, categories.filter((item) => !grouped.has(item.name.toLocaleLowerCase("es"))))}
       <button className={styles.filterApply} type="submit">Aplicar filtros</button>
       {filters.length > 0 && <a className={styles.filterClear} href={categoryPath(category.slug)}>Quitar filtros</a>}
     </form>
