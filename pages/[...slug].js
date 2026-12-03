@@ -16,7 +16,10 @@ import ArticlePdfDownloads from "@/components/ArticlePdfDownloads";
 import CategoryPage from "@/components/CategoryPage";
 
 // Bloque de anuncio de los artículos (texto, final y columna lateral).
-const ARTICLE_AD_SLOT = "5730132770";
+// Bloques de AdSense de los artículos: cada ubicación tiene el suyo para medir su rendimiento por separado.
+const IN_TEXT_AD_SLOT = "7125017718"; // WDM-Articulo-Texto (In-article)
+const END_AD_SLOT = "9008945024"; // WDM-Articulo-Final (display)
+const SIDEBAR_AD_SLOT = "5730132770"; // En-Articulo-1 (display)
 
 function serializeDate(value) {
   return value instanceof Date ? value.toISOString() : value || null;
@@ -79,20 +82,20 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
               {!/<h1(?:\s|>)/i.test(post.body || "") && <h1>{post.title}</h1>}
               {/* Texto del artículo con anuncios intercalados (ver lib/ad-layout.js) */}
               <div className="post-content">{(post.bodyChunks || [post.body || ""]).map((chunk, index) => <Fragment key={`${post.slug}-${index}`}>
-                {index > 0 && <AdPlacement slot={ARTICLE_AD_SLOT} />}
+                {index > 0 && <AdPlacement slot={IN_TEXT_AD_SLOT} layout="in-article" />}
                 <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: chunk }} />
               </Fragment>)}</div>
               <ArticlePdfDownloads pdfs={post.pdfDownloads} />
             </>
           )}
           {/* Anuncio al terminar el contenido, separado de los botones de compartir */}
-          {(post || staticTopic) && <AdPlacement key={`fin-${post?.slug || staticTopic?.slug}`} slot={ARTICLE_AD_SLOT} />}
+          {(post || staticTopic) && <AdPlacement key={`fin-${post?.slug || staticTopic?.slug}`} slot={END_AD_SLOT} />}
           {post && <><SharePost title={pageTitle} url={canonicalUrl} /><RelatedResources posts={trending} currentSlug={post.slug} /></>}
         </article>
 
         <div className={styles.postAside}>
           <h2><FiTrendingUp /> En tendencia</h2>
-          <AdPlacement key={`lateral-${post?.slug || staticTopic?.slug}`} slot={ARTICLE_AD_SLOT} />
+          <AdPlacement key={`lateral-${post?.slug || staticTopic?.slug}`} slot={SIDEBAR_AD_SLOT} />
           <CardList posts={trending} gridColumns={1} />
         </div>
       </div>

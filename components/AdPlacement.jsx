@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 
 const client = "ca-pub-0494029669278178";
 
-export default function AdPlacement({ slot }) {
+// layout="in-article": bloque "In-article" de AdSense (formato fluido, pensado para ir entre párrafos).
+export default function AdPlacement({ slot, layout }) {
   const ad = useRef(null);
   const requested = useRef(false);
   useEffect(() => {
@@ -19,7 +20,9 @@ export default function AdPlacement({ slot }) {
   }, []);
   return <aside className="ad-placement" aria-label="Publicidad" style={{ margin: "32px 0", overflow: "hidden" }}>
     <div style={{ color: "#666", fontSize: "12px", textAlign: "center" }}>Publicidad</div>
-    <ins ref={ad} className="adsbygoogle" style={{ display: "block" }} data-ad-client={client} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true" />
+    {layout === "in-article"
+      ? <ins ref={ad} className="adsbygoogle" style={{ display: "block", textAlign: "center" }} data-ad-layout="in-article" data-ad-format="fluid" data-ad-client={client} data-ad-slot={slot} />
+      : <ins ref={ad} className="adsbygoogle" style={{ display: "block" }} data-ad-client={client} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true" />}
   </aside>;
 }
 
