@@ -145,6 +145,13 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
         return { props: { category, categories, filters, counts, listing: { ...listing, articles: postCards(listing.articles) } } };
       }
     }
+    // Old URLs (AMP, /educacion, image pages of an article) go to the same article, if it exists.
+    const { legacyRedirect } = await import("@/lib/legacy-redirect");
+    const { getStaticArticleBySlug } = await import("@/data/staticArticles");
+    const clean = (slug) => { try { return decodeURIComponent(String(slug)); } catch { return String(slug); } };
+    const bySlug = new Map(articles.map((article) => [clean(article.slug).replace(/^\/+|\/+$/g, ""), article.slug]));
+    const legacy = legacyRedirect(fullSlug, (slug) => bySlug.get(slug) || getStaticArticleBySlug(slug)?.slug || null);
+    if (legacy) return { redirect: { destination: legacy, permanent: true } };
     if (hasTrailingSlash) return { redirect: { destination: `/${fullSlug}${suffix}`, permanent: true } };
     return { notFound: true };
   }

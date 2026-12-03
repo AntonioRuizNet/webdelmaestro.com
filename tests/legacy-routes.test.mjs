@@ -29,6 +29,13 @@ test("the old write routes are absent and public articles still load", { timeout
     const article = await fetch(`${base}/articulo-comprobacion`);
     assert.equal(article.status, 200);
     assert.match(await article.text(), /Artículo de comprobación/);
+    // Old WordPress image pages and AMP variants go to their article; unknown paths stay 404.
+    for (const old of ["/articulo-comprobacion/imagen-1", "/articulo-comprobacion/amp", "/educacion/articulo-comprobacion"]) {
+      const moved = await fetch(`${base}${old}`, { redirect: "manual" });
+      assert.equal(moved.status, 308, old);
+      assert.equal(new URL(moved.headers.get("location"), base).pathname, "/articulo-comprobacion", old);
+    }
+    assert.equal((await fetch(`${base}/no-existe/imagen-1`, { redirect: "manual" })).status, 404);
     assert.equal((await fetch(`${base}/api/uploads/missing.png`)).status, 404);
     const preserved = await fetch(`${base}/api/uploads/2026/02/650d33e505615a0bdf01642c6462a55a.png`, { redirect: "manual" });
     assert.equal(preserved.status, 307);
