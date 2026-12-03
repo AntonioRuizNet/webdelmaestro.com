@@ -9,6 +9,7 @@ import Script from "next/script";
 import { useEffect, useState } from "react";
 import Footer from "@/components/Footer";
 import ArticleRecommender from "@/components/ArticleRecommender";
+import { ADMINPANEL_ORIGIN, ADSENSE_PUBLISHER, startConsentBridge } from "@/lib/consent-bridge";
 
 export default function App({ Component, pageProps: { session, ...pageProps } }) {
   const [siteKey, setSiteKey] = useState(null);
@@ -17,15 +18,21 @@ export default function App({ Component, pageProps: { session, ...pageProps } })
     fetch("/api/site-config").then(response => response.ok ? response.json() : null)
       .then(config => { if (config) setSiteConfig(config); }).catch(() => {});
   }, []);
+  const [trackerReady, setTrackerReady] = useState(false);
   useEffect(() => {
     fetch("/api/tracker-config").then((response) => response.ok ? response.json() : null)
       .then((config) => { if (config?.siteKey) setSiteKey(config.siteKey); })
       .catch(() => {});
   }, []);
+  // El tracker de AdminPanel se carga cuando ya se conoce la decisión del aviso de Google (ver lib/consent-bridge.js).
+  useEffect(() => siteKey ? startConsentBridge(siteKey, () => setTrackerReady(true)) : undefined, [siteKey]);
   return (
     <Provider store={store}>
       <SiteConfigProvider value={siteConfig}>
-      {siteKey && <Script src="https://adminpanel.antonioruiz.net/tracker.js" data-site-key={siteKey} strategy="afterInteractive" />}
+      {/* Aviso de consentimiento de Google (certificado para AdSense) en todas las páginas, también las que no tienen anuncios */}
+      <Script id="google-fc" src={`https://fundingchoicesmessages.google.com/i/${ADSENSE_PUBLISHER}?ers=1`} strategy="afterInteractive" />
+      <Script id="google-fc-present" strategy="afterInteractive">{`(function(){function s(){if(!window.frames['googlefcPresent']){if(document.body){var i=document.createElement('iframe');i.style='width:0;height:0;border:none;z-index:-1000;left:-1000px;top:-1000px;';i.style.display='none';i.name='googlefcPresent';document.body.appendChild(i);}else{setTimeout(s,0);}}}s();})();`}</Script>
+      {siteKey && trackerReady && <Script src={`${ADMINPANEL_ORIGIN}/tracker.js`} data-site-key={siteKey} strategy="afterInteractive" />}
 
       <Head>
         <link rel="manifest" href="/manifest.json" />
