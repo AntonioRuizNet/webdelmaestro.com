@@ -52,3 +52,7 @@ getArticleContent.js
 # Salidas generadas y temporales
 /output/
 /tmp/
+
+# Informes locales de keyword research (no se suben)
+KEYWORD-RESEARCH-*.md
+KEYWORDS-*.md
