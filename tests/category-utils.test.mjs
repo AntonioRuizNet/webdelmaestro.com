@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const source = await readFile(new URL("../lib/category-utils.js", import.meta.url), "utf8");
-const { categoryConflict, categoryPath, paginateCategory, validCategory, categoryFilterCounts, categoryPageUrl, filterGroupResolver } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
+const { categoryConflict, categoryPath, paginateCategory, validCategory, categoryFilterCounts, categoryPageUrl, filterGroupResolver, countPublishedToday } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
 
 test("paginates only matching articles in a deterministic order", () => {
   const articles = Array.from({ length: 25 }, (_, index) => ({ slug: `recurso-${String(index).padStart(2, "0")}`, category: { slug: "infantil" }, published_at: "2026-01-01" }));
@@ -17,6 +17,18 @@ test("paginates only matching articles in a deterministic order", () => {
   assert.equal(paginateCategory(articles, "infantil", "4"), null);
   assert.equal(paginateCategory(articles, "infantil", ["1", "2"]), null);
   assert.equal(paginateCategory(articles, "infantil", "-1"), null);
+});
+
+test("counts resources published today in Spanish time", () => {
+  const now = new Date("2026-12-03T23:30:00Z"); // 00:30 del 4 de diciembre en Madrid
+  const articles = [
+    { slug: "a", category: { slug: "infantil" }, published_at: "2026-12-03T23:10:00Z" },
+    { slug: "b", category: { slug: "infantil" }, published_at: "2026-12-03T10:00:00Z" },
+    { slug: "c", category: { slug: "infantil" }, published_at: null },
+    { slug: "d", category: { slug: "primaria" }, published_at: "2026-12-04T08:00:00Z" },
+  ];
+  assert.equal(countPublishedToday(articles, now), 2);
+  assert.equal(paginateCategory(articles, "infantil", "1", 12, null, [], undefined, now).today, 1);
 });
 
 test("checks slugs and identifies reserved and article collisions", () => {
