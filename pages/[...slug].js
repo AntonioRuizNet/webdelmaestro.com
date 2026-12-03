@@ -162,7 +162,8 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
     };
   }
 
-  const canonicalUrl = `https://webdelmaestro.com/${fullSlug.replace(/^\/+/, "")}`;
+  // Se usa el slug tal como lo guarda AdminPanel para que coincida con el sitemap.
+  const canonicalUrl = `https://webdelmaestro.com/${String(post?.slug || fullSlug).replace(/^\/+/, "")}`;
 
   const trending = await searchPosts({
     term: getSeasonalTerm(),

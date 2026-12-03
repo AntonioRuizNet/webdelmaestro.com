@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const source = await readFile(new URL("../lib/consent-bridge.js", import.meta.url), "utf8");
-const { startConsentBridge, analyticsAllowed } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
+const { startConsentBridge, analyticsAllowed, consentModeFromTcf, GA_BOOTSTRAP } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
 
 const KEY = "clave";
 const STORAGE = `adminpanel_consent_${KEY}`;
@@ -20,6 +20,14 @@ function setup({ config = { enabled: true, policyVersion: "3" }, tcf = true } = 
 }
 const tick = () => new Promise((resolve) => setTimeout(resolve, 20));
 const all = { 1: true, 2: true, 3: true, 4: true, 7: true, 8: true, 9: true, 10: true };
+
+test("maps Google's answer to Analytics consent mode", () => {
+  assert.deepEqual(consentModeFromTcf({ purpose: { consents: all } }), { ad_storage: "granted", ad_user_data: "granted", ad_personalization: "granted", analytics_storage: "granted" });
+  assert.deepEqual(consentModeFromTcf({ purpose: { consents: {} } }), { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied" });
+  assert.equal(consentModeFromTcf({ purpose: { consents: { 1: true } } }).analytics_storage, "denied");
+  assert.match(GA_BOOTSTRAP, /G-J0M0G5CRTG/);
+  assert.ok(GA_BOOTSTRAP.indexOf("'consent','default'") < GA_BOOTSTRAP.indexOf("'config'"), "el consentimiento por defecto va antes de la configuración");
+});
 
 test("analytics needs purposes 1, 8 and 9", () => {
   assert.equal(analyticsAllowed({ purpose: { consents: all } }), true);

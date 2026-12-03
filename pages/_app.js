@@ -9,7 +9,7 @@ import Script from "next/script";
 import { useEffect, useState } from "react";
 import Footer from "@/components/Footer";
 import ArticleRecommender from "@/components/ArticleRecommender";
-import { ADMINPANEL_ORIGIN, ADSENSE_PUBLISHER, startConsentBridge } from "@/lib/consent-bridge";
+import { ADMINPANEL_ORIGIN, ADSENSE_PUBLISHER, GA_BOOTSTRAP, GA_MEASUREMENT_ID, startConsentBridge, startGoogleConsentMode } from "@/lib/consent-bridge";
 
 export default function App({ Component, pageProps: { session, ...pageProps } }) {
   const [siteKey, setSiteKey] = useState(null);
@@ -26,9 +26,13 @@ export default function App({ Component, pageProps: { session, ...pageProps } })
   }, []);
   // El tracker de AdminPanel se carga cuando ya se conoce la decisión del aviso de Google (ver lib/consent-bridge.js).
   useEffect(() => siteKey ? startConsentBridge(siteKey, () => setTrackerReady(true)) : undefined, [siteKey]);
+  useEffect(() => startGoogleConsentMode(), []);
   return (
     <Provider store={store}>
       <SiteConfigProvider value={siteConfig}>
+      {/* Google Analytics (GA4) con Modo de consentimiento: la configuración va antes de cargar gtag.js */}
+      <Script id="ga-consent" strategy="afterInteractive">{GA_BOOTSTRAP}</Script>
+      <Script id="ga" src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} strategy="afterInteractive" />
       {/* Aviso de consentimiento de Google (certificado para AdSense) en todas las páginas, también las que no tienen anuncios */}
       <Script id="google-fc" src={`https://fundingchoicesmessages.google.com/i/${ADSENSE_PUBLISHER}?ers=1`} strategy="afterInteractive" />
       <Script id="google-fc-present" strategy="afterInteractive">{`(function(){function s(){if(!window.frames['googlefcPresent']){if(document.body){var i=document.createElement('iframe');i.style='width:0;height:0;border:none;z-index:-1000;left:-1000px;top:-1000px;';i.style.display='none';i.name='googlefcPresent';document.body.appendChild(i);}else{setTimeout(s,0);}}}s();})();`}</Script>

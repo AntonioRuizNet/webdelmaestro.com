@@ -1,6 +1,7 @@
 import Head from "next/head";
 import { ResourceNav, CategoryFilters } from "@/components/ResourceLayout";
 import CardList from "@/components/CardList";
+import AdPlacement from "@/components/AdPlacement";
 import { categoryPageUrl } from "@/lib/category-utils";
 import styles from "@/styles/Resources.module.css";
 
@@ -15,7 +16,7 @@ export default function CategoryPage({ category, listing, categories, filters, c
           <span>¡Vuelve mañana para ver los nuevos recursos!</span>
         </aside>
       </section>
-      {listing.total ? <section className={styles.related} aria-label="Artículos de la categoría"><CardList posts={listing.articles} gridColumns={3} /></section> : <p>No hay recursos que coincidan con estos filtros. Prueba a quitar alguno.</p>}
+      {listing.total ? <section className={styles.related} aria-label="Artículos de la categoría"><CardList posts={listing.articles.slice(0, 6)} gridColumns={3} />{listing.articles.length > 6 && <><AdPlacement slot="5513692117" /><CardList posts={listing.articles.slice(6)} gridColumns={3} /></>}</section> :<p>No hay recursos que coincidan con estos filtros. Prueba a quitar alguno.</p>}
       {listing.pages > 1 && <nav className={styles.quickLinks} aria-label="Paginación">{listing.page > 1 && <a href={categoryPageUrl(category.slug, filters, listing.page - 1)}>Anterior</a>}<span>Página {listing.page} de {listing.pages}</span>{listing.page < listing.pages && <a href={categoryPageUrl(category.slug, filters, listing.page + 1)}>Siguiente</a>}</nav>}
     </main></div></div></>;
 }
