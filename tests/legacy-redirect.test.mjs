@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const source = await readFile(new URL("../lib/legacy-redirect.js", import.meta.url), "utf8");
-const { legacyRedirect } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
+const { legacyRedirect, panelRedirect } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
 
 const articles = new Set(["educacion/material-santillana", "la-comunicacion", "dibujos-para-recortar", "fichas/sentido-del-gusto/ejemplos", "palabras-con-ñ", "tablas-de-multiplicar"]);
 const find = (slug) => (articles.has(slug) ? slug : null);
@@ -23,4 +23,15 @@ test("sin artículo equivalente no redirige", () => {
   assert.equal(legacyRedirect("/la-comunicacion", find), null, "no redirige a sí mismo");
   assert.equal(legacyRedirect("/amp", find), null);
   assert.equal(legacyRedirect("/a/b/c/dibujos-para-recortar-x", find), null, "solo sube un nivel");
+});
+
+test("AdminPanel redirects lead only to a published article", () => {
+  const redirects = new Map([["cmo-formarte-en-espaa", "como-formarte-en-espana"], ["fichas/ñu", "fichas/animales-con-n"], ["borrador-antiguo", "borrador"]]);
+  const published = new Map([["como-formarte-en-espana", "como-formarte-en-espana"], ["fichas/animales-con-n", "fichas/animales-con-n"]]);
+  const slugOf = (slug) => published.get(slug) || null;
+  assert.equal(panelRedirect("/cmo-formarte-en-espaa/", redirects, slugOf), "/como-formarte-en-espana");
+  assert.equal(panelRedirect("fichas/%C3%B1u", redirects, slugOf), "/fichas/animales-con-n");
+  assert.equal(panelRedirect("borrador-antiguo", redirects, slugOf), null, "unpublished destination");
+  assert.equal(panelRedirect("otra", redirects, slugOf), null);
+  assert.equal(panelRedirect("otra", undefined, slugOf), null);
 });

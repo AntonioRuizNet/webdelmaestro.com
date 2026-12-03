@@ -4,8 +4,10 @@ import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 
 test("the old write routes are absent and public articles still load", { timeout: 30000 }, async () => {
-  const mock = createServer((_req, res) => {
+  const mock = createServer((req, res) => {
     res.setHeader("Content-Type", "application/json");
+    if (req.url.endsWith("/categories")) return res.end(JSON.stringify({ categories: [] }));
+    if (req.url.endsWith("/article-redirects")) return res.end(JSON.stringify({ redirects: [{ path: "url-recuperada", slug: "articulo-comprobacion" }, { path: "sin-publicar", slug: "borrador" }] }));
     res.end(JSON.stringify({ articles: [{ title: "Artículo de comprobación", slug: "articulo-comprobacion", excerpt: "Resumen", contentHtml: "<p>Contenido</p>", coverImageUrl: null, contentImages: [], publishedAt: "2026-01-01T00:00:00Z", category: null }] }));
   });
   await new Promise((resolve) => mock.listen(0, "127.0.0.1", resolve));
@@ -35,6 +37,11 @@ test("the old write routes are absent and public articles still load", { timeout
       assert.equal(moved.status, 308, old);
       assert.equal(new URL(moved.headers.get("location"), base).pathname, "/articulo-comprobacion", old);
     }
+    // Redirects declared in AdminPanel, only to published articles.
+    const recovered = await fetch(`${base}/url-recuperada`, { redirect: "manual" });
+    assert.equal(recovered.status, 308);
+    assert.equal(new URL(recovered.headers.get("location"), base).pathname, "/articulo-comprobacion");
+    assert.equal((await fetch(`${base}/sin-publicar`, { redirect: "manual" })).status, 404);
     assert.equal((await fetch(`${base}/no-existe/imagen-1`, { redirect: "manual" })).status, 404);
     assert.equal((await fetch(`${base}/api/uploads/missing.png`)).status, 404);
     const preserved = await fetch(`${base}/api/uploads/2026/02/650d33e505615a0bdf01642c6462a55a.png`, { redirect: "manual" });
