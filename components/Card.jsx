@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import styles from "./card.module.css";
 
-export default function Card({ slug, title, excerpt, featured_image }) {
+export default function Card({ slug, title, excerpt, featured_image, published_at, published_label }) {
   const placeholderRef = useRef(null);
   const titleRef = useRef(null);
   const [fontSize, setFontSize] = useState(14);
@@ -43,6 +43,7 @@ export default function Card({ slug, title, excerpt, featured_image }) {
           )}
         </div>
         <div className={styles.content}>
+          {published_label && <time className={styles.date} dateTime={published_at}>{published_label}</time>}
           <h2 className={styles.title}>{title}</h2>
           {shortExcerpt && <p className={styles.excerpt}>{shortExcerpt}</p>}
         </div>

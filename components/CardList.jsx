@@ -18,6 +18,8 @@ export default function CardList({ posts = [], gridColumns = 4 }) {
             // Ya no dependemos de body: solo excerpt
             excerpt={post.excerpt || ""}
             featured_image={post.featured_image}
+            published_at={post.published_at}
+            published_label={post.published_label}
           />
         ))}
       </div>

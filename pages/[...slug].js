@@ -5,7 +5,7 @@ import SharePost from "@/components/SharePost";
 // pages/[...slug].js
 import Head from "next/head";
 import { ResourceNav } from "@/components/ResourceLayout";
-import { FiHome, FiTrendingUp } from "react-icons/fi";
+import { FiHome, FiTrendingUp, FiCalendar } from "react-icons/fi";
 import styles from "@/styles/Resources.module.css";
 import CardList from "@/components/CardList";
 import StaticArticleRenderer from "@/components/StaticArticles/StaticArticleRenderer";
@@ -14,6 +14,7 @@ import { getSeasonalTerm } from "@/lib/functions";
 import BannerTablas from "@/components/BannerTablas";
 import ArticlePdfDownloads from "@/components/ArticlePdfDownloads";
 import CategoryPage from "@/components/CategoryPage";
+import { formatPublished } from "@/lib/publish-date";
 
 // Bloque de anuncio de los artículos (texto, final y columna lateral).
 // Bloques de AdSense de los artículos: cada ubicación tiene el suyo para medir su rendimiento por separado.
@@ -59,6 +60,7 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
         <meta property="og:description" content={description} />
         {post?.featured_image && <meta property="og:image" content={post.featured_image} />}
         {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+        {post?.published_at && <meta property="article:published_time" content={post.published_at} />}
         <meta property="og:site_name" content="Web del Maestro" />
         <script
           async
@@ -80,6 +82,7 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
           ) : (
             <>
               {!/<h1(?:\s|>)/i.test(post.body || "") && <h1>{post.title}</h1>}
+              {post.published_label && <p className={styles.published}><FiCalendar aria-hidden="true" /> Publicado el <time dateTime={post.published_at}>{post.published_label}</time></p>}
               {/* Texto del artículo con anuncios intercalados (ver lib/ad-layout.js) */}
               <div className="post-content">{(post.bodyChunks || [post.body || ""]).map((chunk, index) => <Fragment key={`${post.slug}-${index}`}>
                 {index > 0 && <AdPlacement slot={IN_TEXT_AD_SLOT} layout="in-article" />}
@@ -180,6 +183,7 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
       body: cleanedBody,
       bodyChunks: post.source === "static" ? null : splitForAds(cleanedBody),
       pdfDownloads,
+      published_label: formatPublished(post.published_at),
       created_at: serializeDate(post.created_at),
       published_at: serializeDate(post.published_at),
       modified_at: serializeDate(post.modified_at),
