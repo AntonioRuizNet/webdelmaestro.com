@@ -150,7 +150,7 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
     }
     // Old URLs: first the ones declared in AdminPanel (recovered with the Taller editorial), then
     // the exact equivalents (AMP, /educacion, image pages of an article), if the article exists.
-    const { legacyRedirect, panelRedirect } = await import("@/lib/legacy-redirect");
+    const { legacyRedirect, panelRedirect, taxonomyRedirect } = await import("@/lib/legacy-redirect");
     const { getArticleRedirects } = await import("@/lib/adminpanel");
     const { getStaticArticleBySlug } = await import("@/data/staticArticles");
     const clean = (slug) => { try { return decodeURIComponent(String(slug)); } catch { return String(slug); } };
@@ -159,6 +159,9 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
     if (declared) return { redirect: { destination: declared, permanent: true } };
     const legacy = legacyRedirect(fullSlug, (slug) => bySlug.get(slug) || getStaticArticleBySlug(slug)?.slug || null);
     if (legacy) return { redirect: { destination: legacy, permanent: true } };
+    // Old category and tag archives, only when no article matched.
+    const archive = taxonomyRedirect(fullSlug);
+    if (archive) return { redirect: { destination: archive, permanent: true } };
     if (hasTrailingSlash) return { redirect: { destination: `/${fullSlug}${suffix}`, permanent: true } };
     return { notFound: true };
   }

@@ -35,3 +35,19 @@ test("AdminPanel redirects lead only to a published article", () => {
   assert.equal(panelRedirect("otra", redirects, slugOf), null);
   assert.equal(panelRedirect("otra", undefined, slugOf), null);
 });
+
+test("old category and tag archives lead to the current category", async () => {
+  const { taxonomyRedirect } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
+  assert.equal(taxonomyRedirect("/tercer-ciclo"), "/primaria/");
+  assert.equal(taxonomyRedirect("/primer-ciclo/ingles/"), "/primaria/?filter=ingles");
+  assert.equal(taxonomyRedirect("/primer-ciclo/matematicas-primer-ciclo/operaciones-basicas"), "/primaria/?filter=matematicas");
+  assert.equal(taxonomyRedirect("/segundo-ciclo/lengua-segundo-ciclo"), "/primaria/?filter=lengua");
+  assert.equal(taxonomyRedirect("/segundo-ciclo/conocimiento-del-medio-segundo-ciclo/las-huellas-del-pasado"), "/primaria/?filter=ciencias");
+  assert.equal(taxonomyRedirect("/educacion-artistica"), "/arte-manualidades/");
+  assert.equal(taxonomyRedirect("/infantil/conocimiento-del-entorno"), "/infantil/?filter=ciencias");
+  assert.equal(taxonomyRedirect("/tag/tabla-del-6-para-colorear"), "/tablas-multiplicar-imprimir-jugar");
+  assert.equal(taxonomyRedirect("/neae/atencion-y-concentracion"), null, "sin categoría equivalente");
+  assert.equal(taxonomyRedirect("/educacion/sumas-y-restas-llevando-4"), null);
+  assert.equal(taxonomyRedirect("/tag/otra-etiqueta"), null);
+  assert.equal(taxonomyRedirect("/infantil"), null, "las categorías actuales no se tocan");
+});
