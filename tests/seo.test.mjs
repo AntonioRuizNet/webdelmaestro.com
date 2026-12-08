@@ -68,3 +68,21 @@ test("removes later H1 copies of the replaced heading and keeps other H1", () =>
   const body = "<h1>Viejo</h1><p>a</p><h1>Viejo</h1><h1>Otra sección</h1>";
   assert.equal(headingWithTitle(body, "Nuevo"), "<h1>Nuevo</h1><p>a</p><h1>Otra sección</h1>");
 });
+
+test("drops the glued subheading from an automatic extract", () => {
+  const body = "<h1>Ficha</h1><h2>Dinosaurs</h2>\nDibuja una colección de dinosaurios previamente extinguidos. Usa verde, café, amarillo y azul para darles vida.\n<b>Dibuja</b>\n<b>Describe</b>";
+  const meta = "Dinosaurs Dibuja una colección de dinosaurios previamente extinguidos. Usa verde, café, amarillo y azul para darles vida. Dibuja Describe";
+  assert.equal(metaDescription({ meta_description: meta, body }), "Dibuja una colección de dinosaurios previamente extinguidos. Usa verde, café, amarillo y azul para darles vida.");
+});
+
+test("stops the extract before the next subheading", () => {
+  const body = "<h2>Aprender los colores</h2><p>Enseñar los colores puede ser una experiencia enriquecedora.</p><h3>Exploración con arte</h3><p>Una de las maneras más efectivas es pintar.</p>";
+  const meta = "Aprender los colores Enseñar los colores puede ser una experiencia enriquecedora. Exploración con arte Una de las maneras […]";
+  assert.equal(metaDescription({ meta_description: meta, body }), "Enseñar los colores puede ser una experiencia enriquecedora.");
+});
+
+test("keeps a written description even if it starts like a subheading", () => {
+  const body = "<h2>Tangram</h2><p>Siete piezas para recortar.</p>";
+  const meta = "Tangram Descubre cómo usarlo en clase con plantillas para imprimir.";
+  assert.equal(metaDescription({ meta_description: meta, body }), meta);
+});
