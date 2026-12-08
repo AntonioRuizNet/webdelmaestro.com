@@ -59,6 +59,7 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         {post?.featured_image && <meta property="og:image" content={post.featured_image} />}
+        {post?.featured_image && <meta property="og:image:alt" content={post.title} />}
         {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
         {post?.published_at && <meta property="article:published_time" content={post.published_at} />}
         <meta property="og:site_name" content="Web del Maestro" />
@@ -83,6 +84,8 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
             <>
               {!/<h1(?:\s|>)/i.test(post.body || "") && <h1>{post.title}</h1>}
               {post.published_label && <p className={styles.published}><FiCalendar aria-hidden="true" /> Publicado el <time dateTime={post.published_at}>{post.published_label}</time></p>}
+              {/* Imagen destacada visible solo si el cuerpo no trae ninguna (artículos informativos sin ilustración central) */}
+              {post.featured_image && !/<img\s/i.test(post.body || "") && <img className={styles.featuredImage} src={post.featured_image} alt={post.title} width={1200} height={675} loading="eager" decoding="async" />}
               {/* Texto del artículo con anuncios intercalados (ver lib/ad-layout.js) */}
               <div className="post-content">{(post.bodyChunks || [post.body || ""]).map((chunk, index) => <Fragment key={`${post.slug}-${index}`}>
                 {index > 0 && <AdPlacement slot={IN_TEXT_AD_SLOT} layout="in-article" />}
