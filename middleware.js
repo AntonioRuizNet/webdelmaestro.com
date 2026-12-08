@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 
-// Single-segment paths may be dynamic categories; their redirects are decided
-// by getServerSideProps after resolving existing articles and categories.
+// Content paths with a trailing slash go straight to pages/[...slug].js, which decides
+// the final destination (category, article without slash or old URL) in a single hop.
+// Redirecting here first would chain two 308 redirects. Only real pages and files are
+// handled by this middleware.
 const explicitPages = new Set(["api", "generador", "buscar", "login", "register", "forgot-password", "reset-password", "aviso-legal", "politica-de-cookies", "politica-de-privacidad", "sitemap.xml", "404"]);
 
 export function middleware(request) {
@@ -12,7 +14,7 @@ export function middleware(request) {
   if (path === "/" || !path.endsWith("/") || path.startsWith("/_next/")) return NextResponse.next({ request: { headers } });
   const trimmed = path.replace(/\/+$/, "");
   const parts = trimmed.split("/").filter(Boolean);
-  if (parts.length > 1 || explicitPages.has(parts[0]) || parts[0]?.includes(".")) {
+  if (explicitPages.has(parts[0]) || parts.at(-1)?.includes(".")) {
     const destination = new URL(request.url);
     destination.pathname = trimmed;
     return NextResponse.redirect(destination, 308);

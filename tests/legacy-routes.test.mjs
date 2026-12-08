@@ -37,6 +37,12 @@ test("the old write routes are absent and public articles still load", { timeout
       assert.equal(moved.status, 308, old);
       assert.equal(new URL(moved.headers.get("location"), base).pathname, "/articulo-comprobacion", old);
     }
+    // Old URLs with a trailing slash reach their destination in a single hop.
+    for (const [old, target] of [["/segundo-ciclo/seccion/articulo-comprobacion/", "/articulo-comprobacion"], ["/articulo-comprobacion/imagen-1/", "/articulo-comprobacion"], ["/educacion/articulo-comprobacion/", "/articulo-comprobacion"], ["/articulo-comprobacion/", "/articulo-comprobacion"], ["/segundo-ciclo/conocimiento-del-medio/", "/primaria/"]]) {
+      const moved = await fetch(`${base}${old}`, { redirect: "manual" });
+      assert.equal(moved.status, 308, old);
+      assert.equal(new URL(moved.headers.get("location"), base).pathname, target, old);
+    }
     // Redirects declared in AdminPanel, only to published articles.
     const recovered = await fetch(`${base}/url-recuperada`, { redirect: "manual" });
     assert.equal(recovered.status, 308);
