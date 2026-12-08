@@ -15,6 +15,7 @@ import BannerTablas from "@/components/BannerTablas";
 import ArticlePdfDownloads from "@/components/ArticlePdfDownloads";
 import CategoryPage from "@/components/CategoryPage";
 import { formatPublished } from "@/lib/publish-date";
+import { absoluteUrl, articleJsonLd, metaDescription } from "@/lib/seo";
 
 // Bloque de anuncio de los artículos (texto, final y columna lateral).
 // Bloques de AdSense de los artículos: cada ubicación tiene el suyo para medir su rendimiento por separado.
@@ -31,8 +32,7 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
   const pageTitle = staticTopic?.title || post?.title || "Web del Maestro";
   const pageDescription =
     staticTopic?.description ||
-    post?.meta_description ||
-    post?.excerpt ||
+    post?.seo_description ||
     "Recursos y manualidades para niños en Web del Maestro";
 
   if (!post && !staticTopic) {
@@ -58,11 +58,12 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
         <meta property="og:type" content={staticTopic ? "website" : "article"} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
-        {post?.featured_image && <meta property="og:image" content={post.featured_image} />}
+        {post?.featured_image && <meta property="og:image" content={absoluteUrl(post.featured_image)} />}
         {post?.featured_image && <meta property="og:image:alt" content={post.title} />}
         {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
         {post?.published_at && <meta property="article:published_time" content={post.published_at} />}
         <meta property="og:site_name" content="Web del Maestro" />
+        {post?.json_ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: post.json_ld }} />}
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0494029669278178"
@@ -198,6 +199,11 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
 
   // Se usa el slug tal como lo guarda AdminPanel para que coincida con el sitemap.
   const canonicalUrl = `https://webdelmaestro.com/${String(post?.slug || fullSlug).replace(/^\/+/, "")}`;
+
+  if (safePost) {
+    safePost.seo_description = metaDescription(safePost);
+    safePost.json_ld = articleJsonLd(safePost, canonicalUrl, safePost.seo_description);
+  }
 
   const trending = await searchPosts({
     term: getSeasonalTerm(),

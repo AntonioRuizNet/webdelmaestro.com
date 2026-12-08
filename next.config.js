@@ -3,6 +3,11 @@ const nextConfig = {
   reactStrictMode: true,
   skipTrailingSlashRedirect: true,
 
+  // Imágenes de AdminPanel servidas desde el dominio (ver lib/media-urls.js).
+  async rewrites() {
+    return [{ source: "/imagenes/:hash/:name", destination: "/api/imagenes/:hash/:name" }];
+  },
+
   async redirects() {
     return [
       {
