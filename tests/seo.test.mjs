@@ -35,3 +35,9 @@ test("builds Article and BreadcrumbList with absolute image URLs", () => {
 test("main image skips avatars", () => {
   assert.equal(mainImage({ body: '<img src="https://secure.gravatar.com/a"><img src="/imagenes/a/b.jpg">' }), "https://webdelmaestro.com/imagenes/a/b.jpg");
 });
+
+test("breadcrumb includes the category when there is one", () => {
+  const [, breadcrumb] = JSON.parse(articleJsonLd({ title: "T" }, "https://webdelmaestro.com/t", "D", { name: "Lengua", href: "/lengua/" }))["@graph"];
+  assert.deepEqual(breadcrumb.itemListElement.map((item) => [item.position, item.name]), [[1, "Inicio"], [2, "Lengua"], [3, "T"]]);
+  assert.equal(breadcrumb.itemListElement[1].item, "https://webdelmaestro.com/lengua/");
+});

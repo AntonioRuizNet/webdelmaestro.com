@@ -27,7 +27,7 @@ function serializeDate(value) {
   return value instanceof Date ? value.toISOString() : value || null;
 }
 
-export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending, category, listing, categories, filters, counts }) {
+export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending, related = [], categoryLinks = [], category, listing, categories, filters, counts }) {
   if (category) return <CategoryPage category={category} listing={listing} categories={categories} filters={filters} counts={counts} />;
   const pageTitle = staticTopic?.title || post?.title || "Web del Maestro";
   const pageDescription =
@@ -63,6 +63,7 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
         {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
         {post?.published_at && <meta property="article:published_time" content={post.published_at} />}
         <meta property="og:site_name" content="Web del Maestro" />
+        <meta property="og:locale" content="es_ES" />
         {post?.json_ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: post.json_ld }} />}
         <script
           async
@@ -75,7 +76,7 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
 
       <div className={styles.postLayout}>
         <article className={styles.article}>
-          <div className={styles.breadcrumbs}><a href="/"><FiHome /> Inicio</a><span>›</span><span>{pageTitle}</span></div>
+          <div className={styles.breadcrumbs}><a href="/"><FiHome /> Inicio</a><span>›</span>{categoryLinks[0] && <><a href={categoryLinks[0].href}>{categoryLinks[0].name}</a><span>›</span></>}<span>{pageTitle}</span></div>
           <BannerTablas />
           {staticTopic ? (
             <StaticTopicPage topic={staticTopic} />
@@ -97,7 +98,9 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
           )}
           {/* Anuncio al terminar el contenido, separado de los botones de compartir */}
           {(post || staticTopic) && <AdPlacement key={`fin-${post?.slug || staticTopic?.slug}`} slot={END_AD_SLOT} />}
-          {post && <><SharePost title={pageTitle} url={canonicalUrl} /><RelatedResources posts={trending} currentSlug={post.slug} /></>}
+          {/* Enlaces a las categorías (y al tema de fichas) del artículo */}
+          {categoryLinks.length > 0 && <nav className={styles.topics} aria-label="Temas de este artículo"><span>Temas:</span>{categoryLinks.map((link) => <a key={link.href} href={link.href}>{link.name}</a>)}</nav>}
+          {post && <><SharePost title={pageTitle} url={canonicalUrl} /><RelatedResources posts={related} currentSlug={post.slug} limit={6} /></>}
         </article>
 
         <div className={styles.postAside}>
@@ -202,9 +205,26 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
   // Se usa el slug tal como lo guarda AdminPanel para que coincida con el sitemap.
   const canonicalUrl = `https://webdelmaestro.com/${String(post?.slug || fullSlug).replace(/^\/+/, "")}`;
 
+  // Enlazado interno: categorías del artículo y relacionados del mismo tema. Si AdminPanel
+  // no responde a las categorías, el artículo se muestra igual.
+  let related = [];
+  let categoryLinks = [];
   if (safePost) {
+    const { getCategories, getArticleCategories } = await import("@/lib/adminpanel");
+    const { relatedArticles, articleCategoryLinks } = await import("@/lib/related");
+    const [allCategories, assignments] = await Promise.all([getCategories().catch(() => []), getArticleCategories().catch(() => null)]);
+    categoryLinks = articleCategoryLinks(safePost, allCategories, assignments, new Set(articles.map((article) => article.slug)));
+    related = relatedArticles(safePost, articles, assignments, 6);
+
     safePost.seo_description = metaDescription(safePost);
-    safePost.json_ld = articleJsonLd(safePost, canonicalUrl, safePost.seo_description);
+    safePost.json_ld = articleJsonLd(safePost, canonicalUrl, safePost.seo_description, categoryLinks[0]);
+
+    const sheet = /^fichas\/([^/]+)\//.exec(safePost.slug);
+    if (sheet) {
+      const { getStaticTopicBySlug } = await import("@/data/staticArticles");
+      const topic = getStaticTopicBySlug(`fichas/${sheet[1]}`);
+      if (topic) categoryLinks = [...categoryLinks, { name: topic.name, href: `/fichas/${sheet[1]}` }];
+    }
   }
 
   const trending = await searchPosts({
@@ -222,6 +242,8 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
       staticTopic,
       canonicalUrl,
       trending: postCards(trending),
+      related: postCards(related),
+      categoryLinks: categoryLinks.map(({ name, href }) => ({ name, href })),
     },
   };
 }
