@@ -65,11 +65,9 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
         <meta property="og:site_name" content="Web del Maestro" />
         <meta property="og:locale" content="es_ES" />
         {post?.json_ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: post.json_ld }} />}
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0494029669278178"
-          crossorigin="anonymous"
-        ></script>
+        {/* adsbygoogle.js lo carga AdPlacement cuando la página ya está lista: si va aquí, los anuncios
+            automáticos modifican la página antes de que React se enganche y la vuelve a dibujar entera */}
+        <meta name="google-adsense-account" content="ca-pub-0494029669278178" />
       </Head>
 
       <ResourceNav />
