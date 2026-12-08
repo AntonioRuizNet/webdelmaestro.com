@@ -40,3 +40,8 @@ test("leaves other content and PDFs untouched", () => {
 test("accepts an AdminPanel origin with a port", () => {
   assert.equal(localMediaUrl(`http://localhost:4555/api/media/${H1}.jpg`, "Logo"), `/imagenes/${H1}/logo.jpg`);
 });
+
+test("also rewrites newer uploads named with a UUID", () => {
+  const id = "f74257ba-a9a3-45cc-a117-c00fcbe64db4";
+  assert.equal(localMediaUrl(`https://adminpanel.antonioruiz.net/api/media/${id}.webp`, "Cómo hacer un resumen"), `/imagenes/${id}/como-hacer-un-resumen.webp`);
+});

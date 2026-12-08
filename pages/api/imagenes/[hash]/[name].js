@@ -24,7 +24,8 @@ export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") { res.setHeader("Allow", "GET, HEAD"); return res.status(405).end(); }
   const { hash, name } = req.query;
   const ext = /^[a-z0-9-]{1,90}\.(jpg|png|webp|gif)$/.exec(String(name || ""))?.[1];
-  if (!/^[a-f0-9]{64}$/.test(String(hash || "")) || !ext) return res.status(404).end();
+  // Identificador heredado (64 hexadecimales) o UUID de las subidas nuevas.
+  if (!/^([a-f0-9]{64}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/.test(String(hash || "")) || !ext) return res.status(404).end();
   const upstream = await fetchMedia(`${ADMINPANEL_URL}/api/media/${hash}.${ext}`);
   if (!upstream || !upstream.ok) {
     res.setHeader("Cache-Control", "no-store");
