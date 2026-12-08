@@ -154,13 +154,15 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
     }
     // Old URLs: first the ones declared in AdminPanel (recovered with the Taller editorial), then
     // the exact equivalents (AMP, /educacion, image pages of an article), if the article exists.
-    const { legacyRedirect, panelRedirect, taxonomyRedirect } = await import("@/lib/legacy-redirect");
+    const { legacyRedirect, panelRedirect, sheetTopicRedirect, taxonomyRedirect, truncatedRedirect } = await import("@/lib/legacy-redirect");
     const { getArticleRedirects } = await import("@/lib/adminpanel");
-    const { getStaticArticleBySlug } = await import("@/data/staticArticles");
+    const { getStaticArticleBySlug, getStaticTopicBySlug } = await import("@/data/staticArticles");
     const clean = (slug) => { try { return decodeURIComponent(String(slug)); } catch { return String(slug); } };
     const bySlug = new Map(articles.map((article) => [clean(article.slug).replace(/^\/+|\/+$/g, ""), article.slug]));
     const declared = panelRedirect(fullSlug, await getArticleRedirects(), (slug) => bySlug.get(slug) || null);
     if (declared) return { redirect: { destination: declared, permanent: true } };
+    const repaired = sheetTopicRedirect(fullSlug, (topic) => Boolean(getStaticTopicBySlug(topic))) || truncatedRedirect(fullSlug, (slug) => bySlug.get(slug) || null);
+    if (repaired) return { redirect: { destination: repaired, permanent: true } };
     const legacy = legacyRedirect(fullSlug, (slug) => bySlug.get(slug) || getStaticArticleBySlug(slug)?.slug || null);
     if (legacy) return { redirect: { destination: legacy, permanent: true } };
     // Old category and tag archives, only when no article matched.

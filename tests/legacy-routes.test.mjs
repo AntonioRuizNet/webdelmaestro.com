@@ -43,6 +43,14 @@ test("the old write routes are absent and public articles still load", { timeout
       assert.equal(moved.status, 308, old);
       assert.equal(new URL(moved.headers.get("location"), base).pathname, target, old);
     }
+    // Printable-sheet topic pages exist, and July slugs under them lead to the topic.
+    assert.equal((await fetch(`${base}/fichas/palabras-con-dr`)).status, 200);
+    for (const old of ["/fichas/autobiografia/que-es-una-autobiografia", "/fichas/autobiografia/que-es-una-autobiografia/"]) {
+      const moved = await fetch(`${base}${old}`, { redirect: "manual" });
+      assert.equal(moved.status, 308, old);
+      assert.equal(new URL(moved.headers.get("location"), base).pathname, "/fichas/autobiografia", old);
+    }
+    assert.equal((await fetch(`${base}/fichas/no-existe/algo`, { redirect: "manual" })).status, 404);
     // Redirects declared in AdminPanel, only to published articles.
     const recovered = await fetch(`${base}/url-recuperada`, { redirect: "manual" });
     assert.equal(recovered.status, 308);

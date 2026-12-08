@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const source = await readFile(new URL("../lib/legacy-redirect.js", import.meta.url), "utf8");
-const { legacyRedirect, panelRedirect } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
+const { legacyRedirect, panelRedirect, sheetTopicRedirect, truncatedRedirect } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
 
 const articles = new Set(["educacion/material-santillana", "la-comunicacion", "dibujos-para-recortar", "fichas/sentido-del-gusto/ejemplos", "palabras-con-ñ", "tablas-de-multiplicar"]);
 const find = (slug) => (articles.has(slug) ? slug : null);
@@ -50,4 +50,14 @@ test("old category and tag archives lead to the current category", async () => {
   assert.equal(taxonomyRedirect("/educacion/sumas-y-restas-llevando-4"), null);
   assert.equal(taxonomyRedirect("/tag/otra-etiqueta"), null);
   assert.equal(taxonomyRedirect("/infantil"), null, "las categorías actuales no se tocan");
+});
+test("July slugs lead to their topic and only unambiguous broken addresses are redirected", () => {
+  const topics = (topic) => topic === "fichas/autobiografia";
+  assert.equal(sheetTopicRedirect("fichas/autobiografia/que-es-una-autobiografia", topics), "/fichas/autobiografia");
+  assert.equal(sheetTopicRedirect("fichas/otro/tema", topics), null);
+  assert.equal(sheetTopicRedirect("fichas/autobiografia", topics), null);
+  const published = (slug) => (slug === "simetria-ninos-primaria" ? slug : null);
+  assert.equal(truncatedRedirect("simetria-ninos-primarial", published), "/simetria-ninos-primaria");
+  assert.equal(truncatedRedirect("relieve-", published), null);
+  assert.equal(truncatedRedirect("tipospalan", published), null);
 });
