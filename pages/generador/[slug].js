@@ -17,6 +17,8 @@ export default function GeneratorPage({ slug }) {
 }
 
 export async function getServerSideProps({ params }) {
+  // Un generador que no existe es un 404 real (no una página "no encontrado" con código 200).
+  if (!getGeneratorBySlug(params.slug)) return { notFound: true };
   return {
     props: {
       slug: params.slug,

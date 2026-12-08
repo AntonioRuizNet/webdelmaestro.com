@@ -51,6 +51,10 @@ test("the old write routes are absent and public articles still load", { timeout
       assert.equal(new URL(moved.headers.get("location"), base).pathname, "/fichas/autobiografia", old);
     }
     assert.equal((await fetch(`${base}/fichas/no-existe/algo`, { redirect: "manual" })).status, 404);
+    // Unknown generators are real 404s, including the literal route pattern.
+    assert.equal((await fetch(`${base}/generador/%5Bslug%5D/%5Bvariant%5D`)).status, 404);
+    assert.equal((await fetch(`${base}/generador/no-existe`)).status, 404);
+    assert.equal((await fetch(`${base}/generador/fichas-matematicas/sumas`)).status, 200);
     // Redirects declared in AdminPanel, only to published articles.
     const recovered = await fetch(`${base}/url-recuperada`, { redirect: "manual" });
     assert.equal(recovered.status, 308);

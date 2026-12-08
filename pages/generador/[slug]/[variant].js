@@ -47,6 +47,8 @@ export default function GeneratorVariantPage({ slug, variantSlug }) {
 }
 
 export async function getServerSideProps({ params }) {
+  // Combinaciones inexistentes (p. ej. la ruta literal "[slug]/[variant]") son un 404 real.
+  if (!getVariantBySlug(getGeneratorBySlug(params.slug), params.variant)) return { notFound: true };
   return {
     props: {
       slug: params.slug,
