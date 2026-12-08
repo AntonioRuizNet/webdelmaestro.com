@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const source = await readFile(new URL("../lib/seo.js", import.meta.url), "utf8");
-const { metaDescription, articleJsonLd, mainImage } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
+const { metaDescription, articleJsonLd, mainImage, headingWithTitle } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
 
 const generic = "Números para imprimir - Descarga Recursos educativos y material didáctico para niños/as de Infantil y Primaria.";
 
@@ -40,4 +40,31 @@ test("breadcrumb includes the category when there is one", () => {
   const [, breadcrumb] = JSON.parse(articleJsonLd({ title: "T" }, "https://webdelmaestro.com/t", "D", { name: "Lengua", href: "/lengua/" }))["@graph"];
   assert.deepEqual(breadcrumb.itemListElement.map((item) => [item.position, item.name]), [[1, "Inicio"], [2, "Lengua"], [3, "T"]]);
   assert.equal(breadcrumb.itemListElement[1].item, "https://webdelmaestro.com/lengua/");
+});
+
+test("the embedded H1 shows the article title", () => {
+  const body = '<h1 class="entry">3 fichas para trabajar las descripciones</h1><p>Texto</p>';
+  assert.equal(headingWithTitle(body, "Ficha para describir <dinosaurios> & más"), '<h1 class="entry">Ficha para describir &lt;dinosaurios&gt; &amp; más</h1><p>Texto</p>');
+  assert.equal(headingWithTitle("<h1>Viejo</h1>", "Precio $& $1"), "<h1>Precio $&amp; $1</h1>");
+});
+
+test("leaves the body untouched when the H1 already says the title or there is no H1", () => {
+  const same = "<h1><strong>N&uacute;meros</strong>  para imprimir</h1><p>x</p>";
+  assert.equal(headingWithTitle(same, "Números para imprimir"), same);
+  assert.equal(headingWithTitle("<p>sin encabezado</p>", "Título"), "<p>sin encabezado</p>");
+});
+
+test("keeps an H1 that is the title plus a subtitle", () => {
+  const body = "<h1>Ergonomía en el aula: el impacto de la comodidad</h1>";
+  assert.equal(headingWithTitle(body, "Ergonomía en el aula"), body);
+});
+
+test("keeps the H1 when the title is empty or an archive label", () => {
+  const body = "<h1>Encabezado bueno</h1>";
+  for (const title of ["", "  ", "Etiqueta: fichas", "Categoría: Lengua"]) assert.equal(headingWithTitle(body, title), body);
+});
+
+test("removes later H1 copies of the replaced heading and keeps other H1", () => {
+  const body = "<h1>Viejo</h1><p>a</p><h1>Viejo</h1><h1>Otra sección</h1>";
+  assert.equal(headingWithTitle(body, "Nuevo"), "<h1>Nuevo</h1><p>a</p><h1>Otra sección</h1>");
 });

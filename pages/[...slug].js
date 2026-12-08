@@ -15,7 +15,7 @@ import BannerTablas from "@/components/BannerTablas";
 import ArticlePdfDownloads from "@/components/ArticlePdfDownloads";
 import CategoryPage from "@/components/CategoryPage";
 import { formatPublished } from "@/lib/publish-date";
-import { absoluteUrl, articleJsonLd, metaDescription } from "@/lib/seo";
+import { absoluteUrl, articleJsonLd, headingWithTitle, metaDescription } from "@/lib/seo";
 
 // Bloque de anuncio de los artículos (texto, final y columna lateral).
 // Bloques de AdSense de los artículos: cada ubicación tiene el suyo para medir su rendimiento por separado.
@@ -185,7 +185,7 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
     if (post.source !== "static") {
       const { splitTrailingPdfLinks } = await import("@/lib/pdf/article-pdf-links.cjs");
       const result = splitTrailingPdfLinks(cleanedBody);
-      cleanedBody = result.html;
+      cleanedBody = headingWithTitle(result.html, post.title);
       pdfDownloads = result.pdfs;
     }
 
