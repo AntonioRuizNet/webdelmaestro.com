@@ -8,7 +8,6 @@ import { SiteConfigProvider } from "@/components/SiteConfig";
 import Script from "next/script";
 import { useEffect, useState } from "react";
 import Footer from "@/components/Footer";
-import ArticleRecommender from "@/components/ArticleRecommender";
 import { ADMINPANEL_ORIGIN, ADSENSE_PUBLISHER, GA_BOOTSTRAP, GA_MEASUREMENT_ID, startConsentBridge, startGoogleConsentMode } from "@/lib/consent-bridge";
 
 export default function App({ Component, pageProps: { session, ...pageProps } }) {
@@ -47,7 +46,6 @@ export default function App({ Component, pageProps: { session, ...pageProps } })
       <div className={brand.className}>
         <Component {...pageProps} />
         <Footer />
-        <ArticleRecommender />
       </div>
       </SiteConfigProvider>
     </Provider>
