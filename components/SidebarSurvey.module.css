@@ -3,11 +3,11 @@
 .survey h2 svg{color:#6d2be8;font-size:21px;flex-shrink:0}
 .description{margin:0 0 12px;line-height:1.4;color:#34225a}
 .question{border:0;padding:0;margin:0 0 14px;min-width:0}
-.question legend,.question>label{display:block;font-weight:700;font-size:13px;line-height:1.3;margin-bottom:7px;padding:0}
+.question legend,.question>label:not(.choice){display:block;font-weight:700;font-size:13px;line-height:1.3;margin-bottom:7px;padding:0}
 .question small{display:block;font-weight:400;color:#5b5675;margin-top:2px}
 .question abbr{text-decoration:none;color:#c0392b}
-.choice{display:flex;align-items:flex-start;gap:8px;padding:5px 2px;line-height:1.3;cursor:pointer}
-.survey .choice input{width:16px;height:16px;flex:0 0 16px;margin:1px 0 0;padding:0;border:0;accent-color:#6125e6}
+.survey .choice{display:flex;align-items:flex-start;gap:10px;padding:5px 2px;margin:0;font-weight:400;line-height:1.3;cursor:pointer}
+.survey .choice input{width:16px;height:16px;flex:0 0 16px;margin:-.5px 2px 0 0;padding:0;border:0;accent-color:#6125e6}
 .choice a{color:#5120c5;text-decoration:underline}
 .scale{display:flex;flex-wrap:wrap;gap:6px}
 .scale label{position:relative}
