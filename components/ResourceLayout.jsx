@@ -3,6 +3,7 @@ import { useSiteConfig } from "@/components/SiteConfig";
 import { useEffect, useRef, useState } from "react";
 import { categoryPath, categoryPageUrl, FILTER_GROUPS, STAGE_SLUGS } from "@/lib/category-utils";
 import { FiGrid, FiLayers, FiBookOpen, FiSearch } from "react-icons/fi";
+import SidebarSurvey from "@/components/SidebarSurvey";
 import styles from "./ResourceLayout.module.css";
 
 export function ResourceNav() {
@@ -54,7 +55,7 @@ function ResponsiveFilters({ label, toggleLabel, children }) {
       <dialog ref={dialog} className={`${styles.sidebar} ${styles.filterDialog}`} aria-label={label}><button type="button" className={styles.filterClose} aria-label="Cerrar filtros" onClick={() => dialog.current?.close()}>×</button>{children}</dialog>
     </div></>;
 }
-export function ResourceSidebar() {
+export function ResourceSidebar({ survey = null }) {
   const [categories, setCategories] = useState([]);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -67,10 +68,12 @@ export function ResourceSidebar() {
   }, []);
   const byName = new Map(categories.map((category) => [category.name.toLocaleLowerCase("es"), category]));
   const grouped = new Set(groups.flatMap(([, , names]) => names.map((name) => name.toLocaleLowerCase("es"))));
-  return <ResponsiveFilters label="Explora recursos" toggleLabel="Explorar recursos"><h2><FiSearch /> Explora recursos</h2>{groups.map(([title, Icon, items]) => {
+  const filters = <ResponsiveFilters label="Explora recursos" toggleLabel="Explorar recursos"><h2><FiSearch /> Explora recursos</h2>{groups.map(([title, Icon, items]) => {
     return <section key={title}><h3><Icon /> {title}</h3>{items.map((name) => {
       const category = byName.get(name.toLocaleLowerCase("es"));
       return category ? <a key={name} href={categoryPath(category.slug)}>{category.name}</a> : <Link key={name} href={`/buscar?q=${encodeURIComponent(name)}`}>{name}</Link>;
     })}</section>;
   })}<section><h3><FiBookOpen /> Categorías</h3>{categories.filter((category) => !grouped.has(category.name.toLocaleLowerCase("es"))).map((category) => <a key={category.slug} href={categoryPath(category.slug)}>{category.name}</a>)}{failed && <p>No se han podido cargar las categorías.</p>}</section></ResponsiveFilters>;
+  // La encuesta activa va al principio del menú lateral.
+  return survey ? <div className={styles.sideStack}><SidebarSurvey survey={survey} />{filters}</div> : filters;
 }
