@@ -15,9 +15,18 @@ test("no inicia una petición si faltan credenciales", async () => { const resul
 test("solo declara las claves que documenta AdminPanel", () => {
   assert.deepEqual(Object.keys(tools).sort(), ["assistant", "career", "galleries", "products", "projects", "quotes_orders", "reservations", "surveys"]);
 });
-test("si AdminPanel rechaza la declaración, indica el estado y su mensaje", async () => {
-  const result = await reportCapabilities({ SITE_KEY: "test", SITE_SECRET: "secret" }, async () => ({ ok: false, status: 400, text: async () => '{"error":"Solicitud inválida."}' }));
+test("si AdminPanel rechaza la declaración, indica el estado, su mensaje y la longitud del secreto", async () => {
+  const result = await reportCapabilities({ SITE_KEY: "test", SITE_SECRET: "secret" }, async () => ({ ok: false, status: 401, text: async () => '{"error":"No autorizado."}' }));
   assert.equal(result.ok, false);
-  assert.equal(result.reason, 'AdminPanel respondió con estado 400: {"error":"Solicitud inválida."}');
+  assert.equal(result.reason, 'AdminPanel respondió con estado 401: {"error":"No autorizado."} (SITE_SECRET de 6 caracteres)');
   assert.ok(!result.reason.includes("secret"));
+});
+test("ignora espacios, saltos de línea y comillas alrededor de SITE_SECRET", async () => {
+  for (const value of ["abc123\n", "  abc123 ", '"abc123"', "'abc123'"]) {
+    let header;
+    await reportCapabilities({ SITE_KEY: "test", SITE_SECRET: value }, async (url, options) => { header = options.headers.Authorization; return { ok: true }; });
+    assert.equal(header, "Bearer abc123");
+  }
+  const blank = await reportCapabilities({ SITE_KEY: "test", SITE_SECRET: " \n" }, () => { throw new Error("unexpected fetch"); });
+  assert.equal(blank.ok, false);
 });
