@@ -7,14 +7,15 @@ import RelatedResources, { ResultCard } from "@/components/RelatedResources";
 import { getSeasonalTerm } from "@/lib/functions";
 import { postCards, searchPosts } from "@/lib/public-articles";
 import { getPublishedArticles } from "@/lib/adminpanel";
+import { getActiveSurvey } from "@/lib/surveys";
 import styles from "@/styles/Resources.module.css";
 
-export default function BuscarPage({ q, results, trending }) {
+export default function BuscarPage({ q, results, trending, survey = null }) {
   const term = (q || "").trim();
   const title = term ? `Resultados para “${term}” | Web del Maestro` : "Buscar en Web del Maestro";
   const description = term ? `Resultados de búsqueda para ${term} en Web del Maestro.` : "Busca fichas, actividades y recursos educativos.";
   return <><Head><title>{title}</title><meta name="description" content={description} /><meta name="robots" content="noindex, follow" /><link rel="canonical" href={`https://webdelmaestro.com/buscar${term ? `?q=${encodeURIComponent(term)}` : ""}`} /><meta property="og:title" content={title} /><meta property="og:description" content={description} /></Head>
-    <div className={styles.page}><ResourceNav /><div className={styles.layout}><ResourceSidebar /><main className={styles.main}>
+    <div className={styles.page}><ResourceNav /><div className={styles.layout}><ResourceSidebar survey={survey} /><main className={styles.main}>
       <section className={styles.hero}><div className={styles.heroContent}><h1>Resultados de búsqueda</h1><form action="/buscar" method="get" role="search" className={styles.search}><FiSearch /><input name="q" defaultValue={q} aria-label="Buscar recursos" placeholder="Busca fichas, actividades, temas..." required /><button type="submit">Buscar</button></form><p><FiSearch /> {term ? `${results.length} ${results.length === 1 ? "resultado encontrado" : "resultados encontrados"}` : "Encuentra recursos para aprender y enseñar"}</p></div><img src="/home/hero-ninos.png" alt="" /></section>
       {term ? <><div className={styles.heading}><h2><FiLayers /> Resultados <span>{results.length}</span></h2></div>{results.length ? <><div className={styles.results}>{results.slice(0, 4).map(post => <ResultCard key={post.slug} post={post} />)}</div>{results.length >= 4 && <AdPlacement slot="5513692117" />}<div className={styles.results}>{results.slice(4, 14).map(post => <ResultCard key={post.slug} post={post} />)}</div>{results.length > 16 && <AdPlacement slot="5513692117" />}<div className={styles.results}>{results.slice(14).map(post => <ResultCard key={post.slug} post={post} />)}</div></> : <div className={styles.empty}><h2>No hemos encontrado resultados para “{term}”</h2><p>Prueba con otras palabras o explora las materias.</p></div>}
       <RelatedResources posts={trending} /></> : <div className={styles.empty}><h2>¿Qué quieres encontrar?</h2><p>Escribe un tema en el buscador o explora los recursos por materia.</p><div className={styles.quickLinks}>{["Matemáticas", "Lengua", "Inglés", "Ciencias"].map(item => <Link key={item} href={`/buscar?q=${encodeURIComponent(item)}`}>{item} <FiArrowRight /></Link>)}</div></div>}
@@ -25,6 +26,7 @@ export async function getServerSideProps({ query }) {
   const term = q.trim();
   const articles = term ? await getPublishedArticles() : [];
   const [results, trending] = term ? await Promise.all([searchPosts({ articles, term, column: "search", limit: 24, random: false, exclude: ["educacion/"] }), searchPosts({ articles, term: getSeasonalTerm(), column: "title", limit: 8, random: true, exclude: ["educacion/"] })]) : [[], []];
-  return { props: { q, results: postCards(results), trending: postCards(trending) } };
+  const survey = await getActiveSurvey().catch(() => null);
+  return { props: { q, results: postCards(results), trending: postCards(trending), survey } };
 }
 

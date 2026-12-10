@@ -14,6 +14,7 @@ import { getSeasonalTerm } from "@/lib/functions";
 import BannerTablas from "@/components/BannerTablas";
 import ArticlePdfDownloads from "@/components/ArticlePdfDownloads";
 import CategoryPage from "@/components/CategoryPage";
+import SidebarSurvey from "@/components/SidebarSurvey";
 import { formatPublished } from "@/lib/publish-date";
 import { absoluteUrl, articleJsonLd, headingWithTitle, metaDescription } from "@/lib/seo";
 
@@ -27,8 +28,8 @@ function serializeDate(value) {
   return value instanceof Date ? value.toISOString() : value || null;
 }
 
-export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending, related = [], categoryLinks = [], category, listing, categories, filters, counts }) {
-  if (category) return <CategoryPage category={category} listing={listing} categories={categories} filters={filters} counts={counts} />;
+export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending, related = [], categoryLinks = [], category, listing, categories, filters, counts, survey = null }) {
+  if (category) return <CategoryPage category={category} listing={listing} categories={categories} filters={filters} counts={counts} survey={survey} />;
   const pageTitle = staticTopic?.title || post?.title || "Web del Maestro";
   const pageDescription =
     staticTopic?.description ||
@@ -101,10 +102,13 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
           {post && <><SharePost title={pageTitle} url={canonicalUrl} /><RelatedResources posts={related} currentSlug={post.slug} limit={6} /></>}
         </article>
 
+        <div className={styles.postSide}>
+        {survey && <SidebarSurvey survey={survey} />}
         <div className={styles.postAside}>
           <h2><FiTrendingUp /> En tendencia</h2>
           <AdPlacement key={`lateral-${post?.slug || staticTopic?.slug}`} slot={SIDEBAR_AD_SLOT} />
           <CardList posts={trending} gridColumns={1} />
+        </div>
         </div>
       </div>
     </>
@@ -150,7 +154,9 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
         const listing = paginateCategory(articles, category.slug, query.page, 12, assignments, filters, groupOf);
         if (!listing) return { notFound: true };
         const counts = categoryFilterCounts(articles, category.slug, filters, categories, assignments, groupOf);
-        return { props: { category, categories, filters, counts, listing: { ...listing, articles: postCards(listing.articles) } } };
+        const { getActiveSurvey } = await import("@/lib/surveys");
+        const survey = await getActiveSurvey().catch(() => null);
+        return { props: { category, categories, filters, counts, survey, listing: { ...listing, articles: postCards(listing.articles) } } };
       }
     }
     // Old URLs: first the ones declared in AdminPanel (recovered with the Taller editorial), then
@@ -234,8 +240,12 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
     exclude: ["educacion/"],
   });
 
+  const { getActiveSurvey } = await import("@/lib/surveys");
+  const survey = await getActiveSurvey().catch(() => null);
+
   return {
     props: {
+      survey,
       post: safePost,
       staticTopic,
       canonicalUrl,

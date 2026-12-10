@@ -5,10 +5,10 @@ import AdPlacement from "@/components/AdPlacement";
 import { categoryPageUrl } from "@/lib/category-utils";
 import styles from "@/styles/Resources.module.css";
 
-export default function CategoryPage({ category, listing, categories, filters, counts }) {
+export default function CategoryPage({ category, listing, categories, filters, counts, survey = null }) {
   const pageUrl = `https://webdelmaestro.com${categoryPageUrl(category.slug, [], listing.page)}`;
   return <><Head><title>{category.name} | Web del Maestro</title><meta name="description" content={category.description || `Recursos educativos de ${category.name}.`} /><link rel="canonical" href={pageUrl} /></Head>
-    <div className={styles.page}><ResourceNav /><div className={styles.layout}><CategoryFilters category={category} categories={categories} filters={filters} counts={counts} /><main className={styles.main}>
+    <div className={styles.page}><ResourceNav /><div className={styles.layout}><CategoryFilters category={category} categories={categories} filters={filters} counts={counts} survey={survey} /><main className={styles.main}>
       <section className={`${styles.empty} ${styles.categoryHeader}`}>
         <div><h1>{category.name}</h1>{category.description && <p>{category.description}</p>}<p>{listing.total} recursos</p></div>
         <aside className={styles.todayBox} aria-label="Novedades de hoy">

@@ -13,7 +13,7 @@ export function ResourceNav() {
 const icons = { etapa: FiLayers, materia: FiBookOpen, tipo: FiGrid };
 const groups = FILTER_GROUPS.map(([key, title, names]) => [title, icons[key], names]);
 
-export function CategoryFilters({ category, categories, filters, counts }) {
+export function CategoryFilters({ category, categories, filters, counts, survey = null }) {
   const byName = new Map(categories.map((item) => [item.name.toLocaleLowerCase("es"), item]));
   const grouped = new Set(groups.flatMap(([, , names]) => names.map((name) => name.toLocaleLowerCase("es"))));
   const option = (item) => <label className={styles.filterOption} key={item.slug}>
@@ -44,7 +44,8 @@ export function CategoryFilters({ category, categories, filters, counts }) {
       {filters.length > 0 && <a className={styles.filterClear} href={categoryPath(category.slug)}>Quitar filtros</a>}
     </form>
   </>;
-  return <ResponsiveFilters label="Filtros de recursos" toggleLabel={`Filtrar recursos${filters.length > 0 ? ` (${filters.length})` : ""}`}>{content}</ResponsiveFilters>;
+  const panel = <ResponsiveFilters label="Filtros de recursos" toggleLabel={`Filtrar recursos${filters.length > 0 ? ` (${filters.length})` : ""}`}>{content}</ResponsiveFilters>;
+  return survey ? <div className={styles.sideStack}><SidebarSurvey survey={survey} />{panel}</div> : panel;
 }
 
 // En escritorio muestra el panel lateral; en móvil y tablet, un botón que abre el panel en un diálogo.
