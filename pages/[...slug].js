@@ -28,8 +28,8 @@ function serializeDate(value) {
   return value instanceof Date ? value.toISOString() : value || null;
 }
 
-export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending, related = [], categoryLinks = [], category, listing, categories, filters, counts, survey = null }) {
-  if (category) return <CategoryPage category={category} listing={listing} categories={categories} filters={filters} counts={counts} survey={survey} />;
+export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending, related = [], categoryLinks = [], category, listing, categories, filters, counts, courses, course, survey = null }) {
+  if (category) return <CategoryPage category={category} listing={listing} categories={categories} filters={filters} counts={counts} courses={courses} course={course} survey={survey} />;
   const pageTitle = staticTopic?.title || post?.title || "Web del Maestro";
   const pageDescription =
     staticTopic?.description ||
@@ -141,7 +141,7 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
   if (!post && !staticTopic) {
     if (!fullSlug.includes("/")) {
       const { getCategories, getArticleCategories } = await import("@/lib/adminpanel");
-      const { paginateCategory, categoryFilterCounts, filterGroupResolver, STAGE_SLUGS } = await import("@/lib/category-utils");
+      const { paginateCategory, categoryArticles, categoryFilterCounts, filterGroupResolver, STAGE_SLUGS, categoryPath } = await import("@/lib/category-utils");
       const categories = await getCategories();
       const category = categories.find((item) => item.slug === fullSlug);
       if (category) {
@@ -151,12 +151,19 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
         const known = new Set(categories.map((item) => item.slug));
         const filters = [...new Set(requested.filter((item) => typeof item === "string" && known.has(item) && item !== category.slug && !STAGE_SLUGS.includes(item)))].sort();
         const groupOf = filterGroupResolver(categories);
-        const listing = paginateCategory(articles, category.slug, query.page, 12, assignments, filters, groupOf);
+        const { availableCourses, selectedCourse, withoutCourse } = await import("@/lib/courses");
+        const courses = availableCourses(categoryArticles(articles, category.slug, assignments, filters, groupOf));
+        const course = selectedCourse(query.curso, courses);
+        if (query.curso !== undefined && course === null) {
+          return { redirect: { destination: withoutCourse(categoryPath(category.slug), resolvedUrl), permanent: false } };
+        }
+        const matchingCourse = course === null ? articles : articles.filter((article) => article.courses.includes(course));
+        const listing = paginateCategory(matchingCourse, category.slug, query.page, 12, assignments, filters, groupOf);
         if (!listing) return { notFound: true };
         const counts = categoryFilterCounts(articles, category.slug, filters, categories, assignments, groupOf);
         const { getActiveSurvey } = await import("@/lib/surveys");
         const survey = await getActiveSurvey().catch(() => null);
-        return { props: { category, categories, filters, counts, survey, listing: { ...listing, articles: postCards(listing.articles) } } };
+        return { props: { category, categories, filters, counts, courses, course, survey, listing: { ...listing, articles: postCards(listing.articles) } } };
       }
     }
     // Old URLs: first the ones declared in AdminPanel (recovered with the Taller editorial), then

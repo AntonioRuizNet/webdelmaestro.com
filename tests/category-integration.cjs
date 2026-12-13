@@ -2,7 +2,7 @@ const http = require("node:http");
 const { spawn } = require("node:child_process");
 const assert = require("node:assert/strict");
 
-const categories = [{ name: "Infantil", slug: "infantil" }, { name: "Matemáticas", slug: "matematicas" }, { name: "Arte", slug: "arte" }, { name: "Inglés", slug: "ingles" }, { name: "Primaria", slug: "primaria" }];
+const categories = [{ name: "Infantil", slug: "infantil" }, { name: "Matemáticas", slug: "matematicas" }, { name: "Actividades", slug: "actividades" }, { name: "Inglés", slug: "ingles" }, { name: "Primaria", slug: "primaria" }];
 const articles = Array.from({ length: 13 }, (_, i) => ({ title: `Ficha ${i}`, slug: `ficha-${i}`, excerpt: "Resumen", contentHtml: "<p>Contenido</p>", publishedAt: "2026-01-01T12:00:00.000Z", category: categories[1] }));
 articles.push({ title: "Ficha anidada", slug: "educacion/ficha-anidada", excerpt: "Resumen", contentHtml: "<p>Contenido</p>", publishedAt: "2026-01-01T12:00:00.000Z", category: null });
 const assignments = articles.map(({ slug }, i) => ({ slug, categories: categories.slice(0, i === 0 ? 3 : 2) }));
@@ -37,12 +37,12 @@ async function main() {
   assert.match(html, /aria-haspopup="dialog"/);
   assert.match(html, /aria-label="Cerrar filtros"/);
   assert.doesNotMatch(html, /name="filter"[^>]*value="infantil"/);
-  const filtered = await (await fetch("http://127.0.0.1:39872/infantil/?filter=matematicas&filter=arte")).text();
+  const filtered = await (await fetch("http://127.0.0.1:39872/infantil/?filter=matematicas&filter=actividades")).text();
   const filteredData = JSON.parse(filtered.match(/<script id="__NEXT_DATA__" type="application\/json">(.*?)<\/script>/)[1]);
   assert.equal(filteredData.props.pageProps.listing.total, 1);
-  assert.equal(filteredData.props.pageProps.counts.arte, 13);
+  assert.equal(filteredData.props.pageProps.counts.actividades, 1);
   assert.equal(filteredData.props.pageProps.counts.matematicas, 1);
-  assert.match(filtered, /href="\/primaria\/\?filter=arte&amp;filter=matematicas"/);
+  assert.match(filtered, /href="\/primaria\/\?filter=actividades&amp;filter=matematicas"/);
   assert.match(filtered, /Aplicar filtros/);
   const empty = await (await fetch("http://127.0.0.1:39872/matematicas/?filter=ingles")).text();
   assert.match(empty, /No hay recursos que coincidan/);
@@ -71,9 +71,13 @@ async function main() {
     assert.equal(redirect.status, 308, path);
     assert.ok(!new URL(redirect.headers.get("location"), "http://localhost").pathname.endsWith("/"), `${path} -> ${redirect.headers.get("location")}`);
   }
-  assert.deepEqual((await (await fetch("http://127.0.0.1:39872/api/categories")).json()).categories.map((c) => c.slug), ["infantil", "matematicas", "arte", "ingles", "primaria"]);
+  assert.deepEqual((await (await fetch("http://127.0.0.1:39872/api/categories")).json()).categories.map((c) => c.slug), ["infantil", "matematicas", "actividades", "ingles", "primaria"]);
   const home = await (await fetch("http://127.0.0.1:39872/")).text();
   assert.ok(home.includes('href="/buscar?q=Familias"'), "Missing categories keep their search link");
+  assert.doesNotMatch(home, /curso=/, "Older API payloads do not show empty course links");
+  const unavailableCourse = await fetch("http://127.0.0.1:39872/buscar?curso=3", { redirect: "manual" });
+  assert.equal(unavailableCourse.status, 307);
+  assert.equal(unavailableCourse.headers.get("location"), "/buscar");
   console.log("Category routes and pagination: OK");
 }
 main().catch((error) => { console.error(error); process.exitCode = 1; }).finally(() => { if (child) child.kill(); backend.close(); });

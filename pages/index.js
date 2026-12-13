@@ -1,12 +1,13 @@
 import AdPlacement from "@/components/AdPlacement";
 import Head from "next/head";
-import { ResourceNav, ResourceSidebar } from "@/components/ResourceLayout";
+import { CourseLinks, ResourceNav, ResourceSidebar } from "@/components/ResourceLayout";
 import { FiSearch, FiLayers, FiHash, FiClock, FiTrendingUp, FiEdit3 } from "react-icons/fi";
 import { PiGraduationCap } from "react-icons/pi";
 import styles from "@/styles/Home.module.css";
 import { getSeasonalTerm } from "@/lib/functions";
 import { postCards, searchPosts } from "@/lib/public-articles";
 import { getCategories, getPublishedArticles } from "@/lib/adminpanel";
+import { availableCourses } from "@/lib/courses";
 import { categoryPath } from "@/lib/category-utils";
 import { getSiteConfig } from "@/lib/site-config";
 import { getStaticTopicsForHome } from "@/data/staticArticles";
@@ -21,7 +22,7 @@ export async function getServerSideProps({ res }) {
     searchPosts({ articles, term: getSeasonalTerm(), column: "title", limit: 4, random: true, exclude: ["educacion/"] }),
     searchPosts({ articles, term: "", column: "title", limit: 16, random: true, exclude: ["educacion/"] }),
   ]);
-  return { props: { siteConfig, survey, categoryLinks, trending: postCards(trending), interesting: postCards(interesting), printableTopics: getStaticTopicsForHome({ limit: 9, articlesPerTopic: 3, randomTopics: true, randomArticles: true }) } };
+  return { props: { siteConfig, survey, categoryLinks, courses: availableCourses(articles), trending: postCards(trending), interesting: postCards(interesting), printableTopics: getStaticTopicsForHome({ limit: 9, articlesPerTopic: 3, randomTopics: true, randomArticles: true }) } };
 }
 const stages = [["Infantil", "Recursos lúdicos y creativos (3–6 años)", "infantil-caballito.png"], ["Primaria", "Fichas y actividades para todas las áreas (6–12 años)", "primaria-mochila.png"], ["Familias", "Recursos y consejos para aprender en casa", "familias.png"]];
 const subjects = [["Matemáticas", "matematicas.png"], ["Lengua", "lengua.png"], ["Inglés", "ingles.png"], ["Ciencias", "ciencias.png"], ["Arte", "arte.png"], ["Educación Física", "educacion-fisica.png"], ["Atención", "atencion.png"], ["Valores", "valores.png"]];
@@ -29,7 +30,7 @@ const collections = [["Vuelta al cole", "Materiales esenciales para empezar el c
 const search = (term) => `/buscar?q=${encodeURIComponent(term)}`;
 const asset = (name) => `/home/${name}`;
 
-export default function Home({ printableTopics, trending, interesting, siteConfig = {}, categoryLinks = {}, survey = null }) {
+export default function Home({ printableTopics, trending, interesting, siteConfig = {}, categoryLinks = {}, courses = [], survey = null }) {
   const browse = (name) => categoryLinks[name.toLocaleLowerCase("es")] || search(name);
   return <>
     <Head><title>{siteConfig.seoTitle || "Web del Maestro – Recursos educativos listos para usar"}</title><meta name="description" content={siteConfig.seoDescription || "Fichas, actividades y recursos educativos para Infantil y Primaria."} /><link rel="canonical" href="https://webdelmaestro.com/" /></Head>
@@ -43,6 +44,7 @@ export default function Home({ printableTopics, trending, interesting, siteConfi
             <div className={styles.popular}><strong>Búsquedas populares:</strong>{["Tablas de multiplicar", "Caligrafía", "Inglés", "Problemas", "Grafomotricidad"].map(term => <a key={term} href={search(term)}>{term}</a>)}</div>
           </div><img className={styles.heroImage} src={asset("hero-ninos.png")} alt="Niños aprendiendo con libros y material escolar" /></section>
           <section id="etapas" className={styles.section}><h2><span><PiGraduationCap /></span> Explora por etapa educativa</h2><div className={styles.stages}>{stages.map(([name, description, image], i) => <a className={`${styles.stage} ${styles[`stage${name === "Familias" ? 3 : i}`]}`} href={browse(name)} key={name}><img src={asset(image)} alt="" /><div><h3>{name}</h3><p>{description}</p></div><b>→</b></a>)}</div></section>
+          {courses.length > 0 && <section className={styles.section}><h2><span><PiGraduationCap /></span> Explora por curso</h2><CourseLinks courses={courses} /></section>}
           <section id="temas" className={styles.section}><div className={styles.sectionHeading}><h2><span><FiHash /></span> Temas populares</h2></div><div className={styles.subjects}>{subjects.map(([name, image]) => <a href={browse(name)} key={name}><img src={asset(image)} alt="" /><strong>{name}</strong></a>)}</div></section>
           <AdPlacement slot="7874295285" />
           <section id="colecciones" className={styles.section}><div className={styles.sectionHeading}><h2><span><FiLayers /></span> Colecciones destacadas</h2><a href="/buscar">Ver más recursos →</a></div><div className={styles.collections}>{collections.map(([name, description, image], i) => <a href={search(name)} className={`${styles.collection} ${styles[`collection${i}`]}`} key={name}><div><h3>{name}</h3><p>{description}</p><span>Ver recursos &nbsp; →</span></div><img src={asset(image)} alt="" /></a>)}</div></section>
