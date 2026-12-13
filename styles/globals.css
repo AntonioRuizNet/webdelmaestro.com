@@ -326,3 +326,8 @@ select {
 
 /* Oculta el hueco de AdSense cuando Google no tiene anuncio que mostrar */
 .ad-placement:has(ins.adsbygoogle[data-ad-status="unfilled"]){display:none}
+
+/* Mobile slots use their column width instead of AdSense full-width expansion. */
+@media (max-width: 850px) {
+  .ad-placement { min-width: 0; max-width: 100%; overflow: visible !important; }
+}

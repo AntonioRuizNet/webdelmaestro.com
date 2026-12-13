@@ -9,6 +9,11 @@ export default function AdPlacement({ slot, layout }) {
   useEffect(() => {
     if (requested.current || !ad.current) return;
     requested.current = true;
+    // Keep responsive ads inside the content column on narrow screens.
+    // The full-width expansion may extend across neighbouring cards.
+    if (window.matchMedia("(max-width: 850px)").matches && layout !== "in-article") {
+      ad.current.setAttribute("data-full-width-responsive", "false");
+    }
     if (!document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]')) {
       const script = document.createElement("script");
       script.async = true;
