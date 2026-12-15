@@ -15,6 +15,7 @@ import BannerTablas from "@/components/BannerTablas";
 import ArticlePdfDownloads from "@/components/ArticlePdfDownloads";
 import CategoryPage from "@/components/CategoryPage";
 import SidebarSurvey from "@/components/SidebarSurvey";
+import ReportError from "@/components/ReportError";
 import { formatPublished } from "@/lib/publish-date";
 import { absoluteUrl, articleJsonLd, headingWithTitle, metaDescription } from "@/lib/seo";
 
@@ -99,7 +100,7 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
           {(post || staticTopic) && <AdPlacement key={`fin-${post?.slug || staticTopic?.slug}`} slot={END_AD_SLOT} />}
           {/* Enlaces a las categorías (y al tema de fichas) del artículo */}
           {categoryLinks.length > 0 && <nav className={styles.topics} aria-label="Temas de este artículo"><span>Temas:</span>{categoryLinks.map((link) => <a key={link.href} href={link.href}>{link.name}</a>)}</nav>}
-          {post && <><SharePost title={pageTitle} url={canonicalUrl} /><RelatedResources posts={related} currentSlug={post.slug} limit={6} /></>}
+          {post && <><ReportError slug={post.slug} title={post.title} /><SharePost title={pageTitle} url={canonicalUrl} /><RelatedResources posts={related} currentSlug={post.slug} limit={6} /></>}
         </article>
 
         <div className={styles.postSide}>
