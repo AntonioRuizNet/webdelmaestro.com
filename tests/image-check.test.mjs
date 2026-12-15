@@ -64,3 +64,12 @@ test("does not keep the page waiting beyond the deadline and still remembers lat
   assert.equal(finished, 2);
   assert.deepEqual([...await findBrokenImages([url("a")], { request: async () => { throw new Error("no debería preguntar"); } })], [url("a")]);
 });
+
+test("images served from this site (/uploads/...) are checked against the site itself", async () => {
+  clearImageCheckCache();
+  const seen = [];
+  const request = async (target) => { seen.push(target); return target.endsWith("falta.webp") ? reply(404, "text/html") : reply(200, "image/webp"); };
+  const broken = await findBrokenImages(["/uploads/falta.webp", "/uploads/existe.webp"], { request, own: "http://127.0.0.1:3000" });
+  assert.deepEqual([...broken], ["/uploads/falta.webp"]);
+  assert.deepEqual(seen.sort(), ["http://127.0.0.1:3000/uploads/existe.webp", "http://127.0.0.1:3000/uploads/falta.webp"]);
+});
