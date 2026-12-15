@@ -20,9 +20,9 @@ export default async function handler(req, res) {
   try {
     const response = await fetch(new URL("/api/v1/forms", process.env.ADMINPANEL_URL || "https://adminpanel.antonioruiz.net"), {
       method: "POST",
-      // AdminPanel limita los envíos por IP: se le pasa la del visitante, no la de este servidor.
+      // AdminPanel limita los envíos por IP: se le pasa la del visitante (también en el cuerpo, como visitorIp).
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}`, "X-Real-IP": ip },
-      body: JSON.stringify(adminpanelBody(result.value, siteKey)),
+      body: JSON.stringify(adminpanelBody(result.value, siteKey, ip)),
       signal: AbortSignal.timeout(10000),
     });
     if (response.status === 201 || response.status === 202) return res.status(200).json({ ok: true });

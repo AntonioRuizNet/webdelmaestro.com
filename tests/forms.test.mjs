@@ -50,6 +50,15 @@ test("builds the AdminPanel body for the error form with the absolute URL of the
   assert.deepEqual(body.fields, { subject: "Aviso de error: Palabras con dr", message: "Hola, quería hacer una consulta.", articleUrl: "https://webdelmaestro.com/fichas/palabras-con-dr", articleTitle: "Palabras con dr" });
 });
 
+test("includes the visitor IP in the body only when it is known", () => {
+  const value = validateSubmission(valid()).value;
+  assert.equal(adminpanelBody(value, "site_x", "203.0.113.7").visitorIp, "203.0.113.7");
+  assert.ok(!("visitorIp" in adminpanelBody(value, "site_x", "unknown")));
+  assert.ok(!("visitorIp" in adminpanelBody(value, "site_x")));
+  const error = adminpanelBody(validateSubmission(valid({ form: "error-ficha", articleSlug: "fichas/a" })).value, "site_x", "203.0.113.7");
+  assert.equal(error.visitorIp, "203.0.113.7");
+});
+
 test("cleans the secret and picks the visitor IP like AdminPanel does", () => {
   assert.equal(cleanSecret(' "aps_abc"\n'), "aps_abc");
   assert.equal(visitorIp({ "x-real-ip": "1.2.3.4", "x-forwarded-for": "9.9.9.9" }, "10.0.0.1"), "1.2.3.4");
