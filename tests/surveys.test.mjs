@@ -45,3 +45,19 @@ test("reports the first required question without an answer", () => {
   assert.equal(missingRequired(questions, { a: "o1" }).label, "Tres");
   assert.equal(missingRequired(questions, { a: "o1", c: "o2" }), null);
 });
+
+test("a survey marked as not visible is never shown, even if it is open", () => {
+  assert.equal(pickActiveSurvey([survey({ visible: false })], now), null);
+  assert.equal(pickActiveSurvey([survey({ visible: "false" })], now), null);
+  assert.equal(pickActiveSurvey([survey({ visible: 0 })], now), null);
+});
+
+test("visible surveys, and surveys that do not send the field, are shown", () => {
+  assert.equal(pickActiveSurvey([survey({ visible: true })], now).slug, "s");
+  assert.equal(pickActiveSurvey([survey()], now).slug, "s");
+});
+
+test("a hidden survey does not hide the visible one, even if it started later", () => {
+  const list = [survey({ slug: "hidden", visible: false, startsAt: "2026-12-09T12:00:00Z" }), survey({ slug: "shown", visible: true, startsAt: "2026-12-09T11:00:00Z" })];
+  assert.equal(pickActiveSurvey(list, now).slug, "shown");
+});
