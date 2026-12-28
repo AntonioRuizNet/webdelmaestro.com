@@ -38,7 +38,7 @@ export async function getServerSideProps({ res }) {
     searchPosts({ articles, term: getSeasonalTerm(), column: "title", limit: 4, random: true, exclude: ["educacion/"] }),
     searchPosts({ articles, term: "", column: "title", limit: 16, random: true, exclude: ["educacion/"] }),
   ]);
-  return { props: { siteConfig, survey, homeBlocks, categoryLinks, courses: availableCourses(articles), trending: postCards(trending), interesting: postCards(interesting), printableTopics: getStaticTopicsForHome({ limit: 9, articlesPerTopic: 3, randomTopics: true, randomArticles: true }) } };
+  return { props: { siteConfig, survey, homeBlocks, categoryLinks, courses: availableCourses(articles, assignments), trending: postCards(trending), interesting: postCards(interesting), printableTopics: getStaticTopicsForHome({ limit: 9, articlesPerTopic: 3, randomTopics: true, randomArticles: true }) } };
 }
 const stages = [["Infantil", "Recursos lúdicos y creativos (3–6 años)", "infantil-caballito.png"], ["Primaria", "Fichas y actividades para todas las áreas (6–12 años)", "primaria-mochila.png"], ["Familias", "Recursos y consejos para aprender en casa", "familias.png"]];
 const subjects = [["Matemáticas", "matematicas.png"], ["Lengua", "lengua.png"], ["Inglés", "ingles.png"], ["Ciencias", "ciencias.png"], ["Arte", "arte.png"], ["Educación Física", "educacion-fisica.png"], ["Atención", "atencion.png"], ["Valores", "valores.png"]];

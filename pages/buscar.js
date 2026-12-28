@@ -6,8 +6,8 @@ import { FiSearch, FiLayers, FiArrowRight } from "react-icons/fi";
 import RelatedResources, { ResultCard } from "@/components/RelatedResources";
 import { getSeasonalTerm } from "@/lib/functions";
 import { postCards, searchPosts } from "@/lib/public-articles";
-import { getPublishedArticles } from "@/lib/adminpanel";
-import { availableCourses, browseUrl, selectedCourse, withoutCourse } from "@/lib/courses";
+import { getArticleCategories, getPublishedArticles } from "@/lib/adminpanel";
+import { availableCourses, articlesOfCourse, browseUrl, selectedCourse, withoutCourse } from "@/lib/courses";
 import { getActiveSurvey } from "@/lib/surveys";
 import styles from "@/styles/Resources.module.css";
 
@@ -29,7 +29,8 @@ export async function getServerSideProps({ query, resolvedUrl }) {
   const term = q.trim();
   const articles = await getPublishedArticles();
   const matching = await searchPosts({ articles, term, column: "search", limit: articles.length, exclude: term ? ["educacion/"] : [] });
-  const courses = availableCourses(matching);
+  const assignments = await getArticleCategories().catch(() => null);
+  const courses = availableCourses(matching, assignments);
   const course = selectedCourse(query.curso, courses);
   if (query.curso !== undefined && course === null) {
     return { redirect: { destination: withoutCourse("/buscar", resolvedUrl), permanent: false } };
@@ -37,7 +38,7 @@ export async function getServerSideProps({ query, resolvedUrl }) {
   const pageSize = 24;
   const results = course === null
     ? (term ? matching.slice(0, pageSize) : [])
-    : matching.filter((article) => article.courses.includes(course));
+    : articlesOfCourse(matching, course, assignments);
   const total = results.length;
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const page = course !== null && query.page !== undefined ? Number(query.page) : 1;

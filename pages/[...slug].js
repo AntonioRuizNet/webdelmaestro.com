@@ -152,13 +152,14 @@ export async function getServerSideProps({ params, query, req, res, resolvedUrl 
         const known = new Set(categories.map((item) => item.slug));
         const filters = [...new Set(requested.filter((item) => typeof item === "string" && known.has(item) && item !== category.slug && !STAGE_SLUGS.includes(item)))].sort();
         const groupOf = filterGroupResolver(categories);
-        const { availableCourses, selectedCourse, withoutCourse } = await import("@/lib/courses");
-        const courses = availableCourses(categoryArticles(articles, category.slug, assignments, filters, groupOf));
+        const { availableCourses, articlesOfCourse, coursesApplyTo, selectedCourse, withoutCourse } = await import("@/lib/courses");
+        // Los cursos son solo de Primaria: Infantil y Familias no los muestran y un ?curso= se quita de la URL.
+        const courses = coursesApplyTo(category.slug) ? availableCourses(categoryArticles(articles, category.slug, assignments, filters, groupOf), assignments) : [];
         const course = selectedCourse(query.curso, courses);
         if (query.curso !== undefined && course === null) {
           return { redirect: { destination: withoutCourse(categoryPath(category.slug), resolvedUrl), permanent: false } };
         }
-        const matchingCourse = course === null ? articles : articles.filter((article) => article.courses.includes(course));
+        const matchingCourse = course === null ? articles : articlesOfCourse(articles, course, assignments);
         const listing = paginateCategory(matchingCourse, category.slug, query.page, 12, assignments, filters, groupOf);
         if (!listing) return { notFound: true };
         const counts = categoryFilterCounts(articles, category.slug, filters, categories, assignments, groupOf);
