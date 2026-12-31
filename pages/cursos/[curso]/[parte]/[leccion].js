@@ -25,7 +25,7 @@ function Leccion({ slug, title, old, total, module, lesson, entry, signedIn, pre
         {done ? <p className={styles.done}>✓ Lección completada</p>
           : entry ? locked ? <p>Podrás marcarla como completada cuando superes la <Link href={testUrl(slug, entry.stage, test.modules)}>prueba del módulo {entry.stage + 1}</Link>.</p>
             : <button className={styles.primary} disabled={busy} onClick={complete}>{busy ? "Guardando…" : "Marcar como completada y seguir"}</button>
-          : <p>{signedIn ? <><Link href={courseUrl(slug)}>Empieza el curso</Link> para guardar tu progreso.</> : <><Link href={accessUrl(path, "registro")}>Crea una cuenta gratuita</Link> o <Link href={accessUrl(path)}>entra</Link> para guardar tu progreso y obtener el diploma.</>}</p>}
+          : <p>{signedIn ? <><Link href={courseUrl(slug)}>Empieza el curso</Link> para guardar tu progreso.</> : <><Link href={accessUrl(path, "registro")}>Crea una cuenta</Link> o <Link href={accessUrl(path)}>entra</Link> para guardar tu progreso y obtener el diploma.</>}</p>}
         <Alert>{error}</Alert>
         <nav className={styles.actions} aria-label="Lecciones">{previous && <Link className={styles.secondary} href={previous.url}>← {previous.title}</Link>}
           {next && next.m === position.m ? <Link className={styles.secondary} href={next.url}>{next.title} →</Link> : <><Link className={styles.secondary} href={test.url}>Prueba del módulo {position.m + 1} →</Link>{next && <Link className={styles.secondary} href={next.url}>Módulo {next.m + 1} →</Link>}</>}</nav>

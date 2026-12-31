@@ -28,5 +28,7 @@ test("indica el paso siguiente", () => {
 });
 test("los datos estructurados no pueden cerrar la etiqueta y la duración se lee bien", () => {
   assert.ok(!courseJsonLd(course).includes("</script>"));
+  assert.ok(!courseJsonLd(course).includes("Offer"));
+  assert.ok(courseJsonLd({ ...course, free: true }).includes('"isAccessibleForFree":true'));
   assert.deepEqual([duration(600), duration(90), duration(1), duration(0)], ["10 horas", "1 hora y 30 min", "1 min", ""]);
 });

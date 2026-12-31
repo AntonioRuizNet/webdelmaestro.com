@@ -51,7 +51,7 @@ function Prueba({ slug, title, stage, final, entry, failed, signedIn, path, next
     </form> : <section className={styles.box}>
       <p>{size} preguntas con una sola respuesta correcta. Se supera con {needed} aciertos. Si sales a mitad, encontrarás las mismas preguntas al volver.</p>
       {failed ? <Alert>No hemos podido cargar tu progreso. Vuelve a intentarlo en unos minutos.</Alert>
-        : !signedIn ? <div className={styles.actions}><Link className={styles.primary} href={accessUrl(path, "registro")}>Crear cuenta gratuita</Link><Link className={styles.secondary} href={accessUrl(path)}>Entrar</Link></div>
+        : !signedIn ? <div className={styles.actions}><Link className={styles.primary} href={accessUrl(path, "registro")}>Crear cuenta</Link><Link className={styles.secondary} href={accessUrl(path)}>Entrar</Link></div>
         : !entry ? <p><Link href={courseUrl(slug)}>Empieza el curso</Link> para hacer las pruebas.</p>
         : entry.stage > stage || entry.passed ? <><p className={styles.done}>✓ Ya has superado esta prueba.</p>{next && <Link className={styles.primary} href={next.url}>{next.label}</Link>}</>
         : entry.stage < stage ? <p>Antes tienes que superar la <Link href={`${courseUrl(slug)}/prueba-${entry.stage + 1}`}>prueba del módulo {entry.stage + 1}</Link>.</p>

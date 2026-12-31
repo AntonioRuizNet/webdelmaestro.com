@@ -12,8 +12,8 @@ function Curso({ course, entry, failed, signedIn }) {
   const lessons = lessonList(course), first = lessons[0], next = entry && nextStep(course, entry);
   async function enroll() { if (await send("inscribir", { course: course.slug })) router.push(first.url); }
   return <AulaPage title={course.seoTitle || course.title} description={course.seoDescription || course.summary} path={courseUrl(course.slug)} index={!course.old} image={course.coverUrl} jsonLd={course.old ? null : courseJsonLd(course)} crumbs={[["Cursos", "/cursos"], [course.title]]} signedIn={signedIn}>
-    <section className={`${styles.hero} ${course.coverUrl ? styles.heroCover : ""}`}><div><h1>{course.title}</h1><p>{course.summary}</p>
-      <p className={styles.meta}>{[LEVELS[course.level] && `Nivel ${LEVELS[course.level].toLowerCase()}`, duration(course.minutes), count(course.modules.length, "módulo", "módulos"), count(lessons.length, "lección", "lecciones"), "Gratis"].filter(Boolean).join(" · ")}</p>
+    <section className={`${styles.hero} ${course.coverUrl ? styles.heroCover : ""}`}><div>{course.free === true && <span className={styles.free}>Gratuito</span>}<h1>{course.title}</h1><p>{course.summary}</p>
+      <p className={styles.meta}>{[LEVELS[course.level] && `Nivel ${LEVELS[course.level].toLowerCase()}`, duration(course.minutes), count(course.modules.length, "módulo", "módulos"), count(lessons.length, "lección", "lecciones")].filter(Boolean).join(" · ")}</p>
       {entry && <Progress percent={entry.percent} />}
       <div className={styles.actions}>
         {next ? <Link className={styles.primary} href={next.url}>{next.label}</Link>
@@ -21,7 +21,7 @@ function Curso({ course, entry, failed, signedIn }) {
           : !failed && <Link className={styles.primary} href={accessUrl(courseUrl(course.slug), "registro")}>Crear cuenta y empezar</Link>}
         {!entry && <Link className={styles.secondary} href={first.url}>Leer la primera lección</Link>}
       </div>
-      {!signedIn && <p className={styles.meta}>¿Ya tienes cuenta? <Link href={accessUrl(courseUrl(course.slug))}>Entra</Link>. Puedes leer todas las lecciones sin registrarte.</p>}
+      {!signedIn && <p className={styles.meta}>¿Ya tienes cuenta? <Link href={accessUrl(courseUrl(course.slug))}>Entra</Link>.{course.free === true && " Puedes leer todas las lecciones sin registrarte."}</p>}
       <Alert>{error || (failed && "No hemos podido cargar tu progreso. Las lecciones siguen disponibles; vuelve a intentarlo en unos minutos.")}</Alert></div>
       {course.coverUrl && <img src={course.coverUrl} alt={course.coverAlt || ""} />}</section>
     {course.old && <p className={styles.notice}>Sigues la edición con la que empezaste. Tu progreso, tus pruebas y tu diploma se conservan.</p>}

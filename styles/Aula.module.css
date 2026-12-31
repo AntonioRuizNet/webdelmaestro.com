@@ -14,6 +14,7 @@
 .hero>p{max-width:680px;margin:0}
 .heroCover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:24px;align-items:center}
 .heroCover>img{width:100%;height:auto;border-radius:16px}
+.free{display:inline-block;margin:0 0 10px;padding:3px 12px;border-radius:24px;background:#dff5eb;color:#14573f;font-size:13px;font-weight:700}
 .meta{font-size:14px;color:#535a79}
 .grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px}
 .card{position:relative;background:#fff;border:1px solid #e7e5f5;border-radius:18px;overflow:hidden}
