@@ -9,8 +9,8 @@ import SidebarSurvey from "@/components/SidebarSurvey";
 import styles from "./ResourceLayout.module.css";
 
 export function ResourceNav() {
-  const { logoUrl } = useSiteConfig();
-  return <header className={styles.header}><div className={styles.headerInner}><Link href="/" className={styles.logo}>{logoUrl ? <img className={styles.brandImage} src={logoUrl} alt="Web del Maestro" /> : <><img src="/home/libro-abierto.png" alt="" />Web del Maestro</>}</Link><a href="https://tablasdemultiplicar.app/" className={styles.tablesLink}>Tablas de multiplicar</a></div></header>;
+  const { logoUrl, courses } = useSiteConfig();
+  return <header className={styles.header}><div className={styles.headerInner}><Link href="/" className={styles.logo}>{logoUrl ? <img className={styles.brandImage} src={logoUrl} alt="Web del Maestro" /> : <><img src="/home/libro-abierto.png" alt="" />Web del Maestro</>}</Link>{courses && <Link href="/cursos" className={styles.coursesLink}>Cursos</Link>}<a href="https://tablasdemultiplicar.app/" className={styles.tablesLink}>Tablas de multiplicar</a></div></header>;
 }
 export function CourseLinks({ courses, course = null, path = "/buscar", q, filters }) {
   if (!courses.length) return null;

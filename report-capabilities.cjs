@@ -1,6 +1,6 @@
 "use strict";
 // Capacidades que esta web declara a AdminPanel: las claves son las que documenta su API (POST /api/v1/tools/capabilities).
-const tools = Object.freeze({ reservations: false, quotes_orders: false, products: false, assistant: true, galleries: true, projects: false, career: false, surveys: true });
+const tools = Object.freeze({ reservations: false, quotes_orders: false, products: false, assistant: true, galleries: true, projects: false, career: false, surveys: true, courses: true });
 // Quita espacios, saltos de línea y comillas que se cuelan al pegar el valor en el panel de despliegue.
 const cleanSecret = (value) => String(value || "").trim().replace(/^(["'])(.*)\1$/, "$2").trim();
 async function reportCapabilities(env = process.env, request = fetch) {

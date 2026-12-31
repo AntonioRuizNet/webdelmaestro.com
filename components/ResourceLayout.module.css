@@ -12,3 +12,5 @@
   .logo { flex: 0 0 auto; }
   .header .tablesLink { min-width: 0; white-space: normal; text-align: center; line-height: 1.2; }
 }
+.header .coursesLink{margin-left:auto;font-size:14px;font-weight:700;padding:10px 6px;white-space:nowrap}.header .coursesLink:hover{color:#5e20db}
+@media(max-width:360px){.header .coursesLink{padding:10px 0;font-size:13px}.header .coursesLink+.tablesLink{padding:6px 8px;font-size:11px}}

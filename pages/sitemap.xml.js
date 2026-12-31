@@ -1,13 +1,29 @@
 // pages/sitemap.xml.js
 import { getAllPostsForSitemap } from "@/lib/public-articles";
 import { getArticleCategories, getCategories } from "@/lib/adminpanel";
+import { getCatalog, coursesEnabled } from "@/lib/aula-server";
+import { courseUrl } from "@/lib/aula";
 import { categoryPath } from "@/lib/category-utils";
 
 const BASE_URL = "https://webdelmaestro.com";
 
 const xml = (value) => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-function generateSiteMap(posts, categories = []) {
+// Catálogo y fichas de Cursos, solo si está activado. Un fallo no debe dejar la web sin mapa.
+async function getCoursePages() {
+  try {
+    if (!await coursesEnabled()) return [];
+    const list = [];
+    for (let page = 1, more = true; more && page <= 20; page += 1) {
+      const { courses, hasMore } = await getCatalog(page);
+      list.push(...courses);
+      more = hasMore;
+    }
+    return list.length ? [{ path: "/cursos" }, ...list.map(({ slug, updatedAt }) => ({ path: courseUrl(slug), updatedAt }))] : [];
+  } catch (error) { console.error(`[cursos] mapa del sitio: ${error.message}`); return []; }
+}
+
+function generateSiteMap(posts, categories = [], coursePages = []) {
   const urls = posts
     .map((post) => {
       const slug = String(post.slug || "").replace(/^\/+/, ""); // quitamos / inicial si lo hubiera
@@ -34,6 +50,14 @@ function generateSiteMap(posts, categories = []) {
     <priority>0.9</priority>
   </url>`).join("");
 
+  const courseUrls = coursePages.map(({ path, updatedAt }) => `
+  <url>
+    <loc>${xml(`${BASE_URL}${path}`)}</loc>${updatedAt ? `
+    <lastmod>${new Date(updatedAt).toISOString()}</lastmod>` : ""}
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>`).join("");
+
   // Home incluida también en el sitemap
   const nowIso = new Date().toISOString();
 
@@ -46,16 +70,17 @@ function generateSiteMap(posts, categories = []) {
     <priority>1.0</priority>
   </url>
   ${categoryUrls}
+  ${courseUrls}
   ${urls}
 </urlset>`;
 }
 
 export async function getServerSideProps({ res }) {
-  const [posts, allCategories, assignments] = await Promise.all([getAllPostsForSitemap(), getCategories().catch(() => []), getArticleCategories().catch(() => new Map())]);
+  const [posts, allCategories, assignments, coursePages] = await Promise.all([getAllPostsForSitemap(), getCategories().catch(() => []), getArticleCategories().catch(() => new Map()), getCoursePages()]);
   const used = new Set([...assignments.values()].flat());
   const categories = allCategories.filter((category) => used.has(category.slug));
 
-  const sitemap = generateSiteMap(posts, categories);
+  const sitemap = generateSiteMap(posts, categories, coursePages);
 
   res.setHeader("Content-Type", "text/xml");
   res.write(sitemap);

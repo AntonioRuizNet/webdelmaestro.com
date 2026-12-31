@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 // the final destination (category, article without slash or old URL) in a single hop.
 // Redirecting here first would chain two 308 redirects. Only real pages and files are
 // handled by this middleware.
-const explicitPages = new Set(["api", "generador", "buscar", "login", "register", "forgot-password", "reset-password", "aviso-legal", "politica-de-cookies", "politica-de-privacidad", "sitemap.xml", "404"]);
+const explicitPages = new Set(["api", "generador", "buscar", "cursos", "login", "register", "forgot-password", "reset-password", "aviso-legal", "politica-de-cookies", "politica-de-privacidad", "sitemap.xml", "404"]);
 
 export function middleware(request) {
   const url = request.nextUrl.clone();
