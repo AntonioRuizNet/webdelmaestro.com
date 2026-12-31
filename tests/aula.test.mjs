@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const source = await readFile(new URL("../lib/aula.js", import.meta.url), "utf8");
-const { courseJsonLd, courseMenu, duration, lessonBlocks, mailedCode, nextStep, paragraphs, safeReturn, stageOf } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
+const { courseJsonLd, courseMenu, duration, lessonBlocks, lockedRedirect, mailedCode, menuItem, nextStep, paragraphs, safeReturn, stageOf } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
 
 const lesson = (slug) => ({ slug, title: slug });
 const course = { slug: "ia", title: "IA </script>", summary: "x", minutes: 90, modules: [{ slug: "uno", lessons: [lesson("a"), lesson("b")] }, { slug: "dos", lessons: [lesson("c")] }] };
@@ -30,6 +30,22 @@ test("el menú marca lo hecho y no lleva el contenido", () => {
   assert.ok(!JSON.stringify(menu).includes("SECRETO") && menu.percent === 20 && !menu.final.done);
   assert.equal(courseMenu({ ...course, modules: [] }, null).percent, 0);
 });
+test("solo se abre lo hecho y lo que toca", () => {
+  const open = (entry, all) => { const menu = courseMenu(course, entry, all); return [...menu.modules.flatMap(({ items }) => items), menu.final].filter(({ locked }) => !locked).map(({ url }) => url.slice("/cursos/ia/".length)); };
+  const entry = (completed, stage, extra = {}) => ({ completed, stage, percent: 0, passed: false, ...extra });
+  assert.deepEqual(open(null), ["uno/a"]);
+  assert.deepEqual(open(entry([], 0)), ["uno/a"]);
+  assert.deepEqual(open(entry(["0:0"], 0)), ["uno/a", "uno/b"]);
+  assert.deepEqual(open(entry(["0:0", "0:1"], 0)), ["uno/a", "uno/b", "prueba-1"]);
+  assert.deepEqual(open(entry(["0:0", "0:1"], 1)), ["uno/a", "uno/b", "prueba-1", "dos/c"]);
+  assert.deepEqual(open(entry(["0:0", "0:1", "1:0"], 2)), ["uno/a", "uno/b", "prueba-1", "dos/c", "prueba-2", "examen-final"]);
+  // Inscripciones anteriores: se conserva lo leído.
+  assert.deepEqual(open(entry(["0:1"], 0)), ["uno/a", "uno/b"]);
+  assert.equal(open(null, true).length, 6);
+  assert.equal(menuItem(courseMenu(course, null), "/cursos/ia/uno/b").locked, true);
+  assert.equal(lockedRedirect(course, null).redirect.destination, "/cursos/ia/uno/a?bloqueada=1");
+  assert.equal(lockedRedirect(course, entry(["0:0", "0:1"], 0)).redirect.destination, "/cursos/ia/prueba-1?bloqueada=1");
+});
 test("separa los avisos de la presentación", () => {
   assert.deepEqual(paragraphs("Uno\n\nℹ️ Ojo\n\n"), [{ text: "Uno", note: false }, { text: "Ojo", note: true }]);
 });
@@ -40,8 +56,8 @@ test("indica el paso siguiente", () => {
   assert.equal(step([], 0), "/cursos/ia/uno/a");
   assert.equal(step(["0:0"], 0), "/cursos/ia/uno/b");
   assert.equal(step(["0:0", "0:1"], 0), "/cursos/ia/prueba-1");
-  // Lecciones atrasadas: no frenan la prueba, pero se piden antes del examen y del diploma.
-  assert.equal(step(["1:0"], 1), "/cursos/ia/prueba-2");
+  // Lecciones atrasadas de inscripciones anteriores: se piden antes que la prueba.
+  assert.equal(step(["1:0"], 1), "/cursos/ia/uno/a");
   assert.equal(step(["1:0"], 2), "/cursos/ia/uno/a");
   assert.equal(step(["0:0", "0:1", "1:0"], 2), "/cursos/ia/examen-final");
   assert.equal(step(["0:0", "1:0"], 3, true), "/cursos/ia/uno/b");

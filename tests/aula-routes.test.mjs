@@ -13,8 +13,9 @@ async function startWeb(panel) {
 }
 test("Cursos: apagada responde 404; encendida protege la sesión y el secreto", { timeout: 60000 }, async () => {
   const token = "a".repeat(43), calls = [];
+  let finished = false;
   const lesson = { id: "l", slug: "leccion", title: "Lección", theoryHtml: "<p>Texto</p>", transcript: "", materials: [], practice: "", video: "abcdefghijk" };
-  const course = (title) => ({ slug: "ia", title, summary: "Resumen", level: "inicial", minutes: 60, goals: [], coverUrl: null, coverAlt: "", modules: [{ id: "m", slug: "modulo", title: "Módulo", lessons: [lesson] }] });
+  const course = (title) => ({ slug: "ia", title, summary: "Resumen", level: "inicial", minutes: 60, goals: [], coverUrl: null, coverAlt: "", modules: [{ id: "m", slug: "modulo", title: "Módulo", lessons: [lesson, { ...lesson, id: "l2", slug: "segunda", title: "Segunda", theoryHtml: "<p>Reservado</p>" }] }] });
   const panel = (enabled) => createServer(async (req, res) => {
     const chunks = []; for await (const chunk of req) chunks.push(chunk);
     const reply = (value, status = 200) => { res.writeHead(status, { "Content-Type": "application/json" }); res.end(JSON.stringify(value)); };
@@ -24,6 +25,7 @@ test("Cursos: apagada responde 404; encendida protege la sesión y el secreto", 
     if (req.url === "/api/v1/courses") {
       const body = JSON.parse(Buffer.concat(chunks)); calls.push({ body, headers: req.headers });
       if (body.action === "login") return reply({ session: token, maxAge: 604800 });
+      if (body.action === "me") return reply({ name: "A", email: "a@example.org", courses: [{ course: "ia", percent: finished ? 100 : 40, passed: finished, completed: finished ? 2 : 1, lessons: 2 }] });
       if (body.action === "enroll") return reply({ error: "Sesión no válida." }, 401);
       if (body.action === "start") return reply({ error: "Acceso denegado." }, 401);
       return reply({ course: "ia", current: false, stage: 0, percent: 0, completed: [], retryAt: null, next: 1, passed: false, ...(body.content ? { content: course("Edición anterior") } : {}) });
@@ -54,8 +56,20 @@ test("Cursos: apagada responde 404; encendida protege la sesión y el secreto", 
     const page = await (await fetch(`${on.base}/cursos/ia`, { headers: { Cookie } })).text();
     assert.match(page, /Edición anterior/);
     assert.ok(!page.includes(token) && !page.includes("secreto-del-sitio"));
-    const reading = await (await fetch(`${on.base}/cursos/ia/modulo/leccion`)).text();
+    const reading = await (await fetch(`${on.base}/cursos/ia/modulo/leccion`, { headers: { Cookie } })).text();
     assert.ok(reading.indexOf("<p>Texto</p>") > 0 && reading.indexOf("<p>Texto</p>") < reading.indexOf("Vídeo de apoyo"), "el texto va antes que el vídeo");
+    // Sin sesión no se entra en ninguna lección ni prueba; con ella, solo en la que toca. Y su texto no viaja en ninguna página.
+    const go = async (path, headers) => { const r = await fetch(`${on.base}/cursos/ia/${path}`, { headers, redirect: "manual" }); return [r.status, r.headers.get("location")]; };
+    for (const path of ["modulo/leccion", "modulo/segunda", "prueba-1", "examen-final"]) assert.deepEqual(await go(path, {}), [307, `/cursos/acceso?volver=${encodeURIComponent(`/cursos/ia/${path}`)}`]);
+    for (const path of ["modulo/segunda", "prueba-1", "examen-final"]) assert.deepEqual(await go(path, { Cookie }), [307, "/cursos/ia/modulo/leccion?bloqueada=1"]);
+    assert.ok(!(await (await fetch(`${on.base}/cursos/ia`)).text()).includes("<p>Texto</p>".replaceAll("<", "\\u003c")));
+    assert.ok(!reading.includes("Reservado") && !page.includes("Reservado"));
+    // El catálogo marca los cursos empezados y terminados de quien ha entrado, y de nadie más.
+    const catalog = async (headers) => (await fetch(`${on.base}/cursos`, { headers })).text();
+    assert.match(await catalog({ Cookie }), />En curso</);
+    assert.doesNotMatch(await catalog({}), />En curso<|Terminado/);
+    finished = true;
+    assert.match(await catalog({ Cookie }), /Terminado/);
     const expired = await post(on.base, "inscribir", { course: "ia" }, { Cookie });
     assert.equal(expired.status, 401);
     assert.match(expired.headers.get("set-cookie"), /Max-Age=0/);
