@@ -48,6 +48,8 @@ test("Cursos: apagada responde 404; encendida protege la sesión y el secreto", 
     assert.deepEqual(calls[0].body, { email: "a@example.org", password: "x", siteKey: "test", action: "login", visitorIp: "203.0.113.9" });
     assert.equal(calls[0].headers.authorization, "Bearer secreto-del-sitio");
 
+    await post(on.base, "registrar", { email: "a@example.org", back: "https://evil.example", accessUrl: "https://evil.example" });
+    assert.equal(calls.at(-1).body.accessUrl, "https://webdelmaestro.com/cursos/acceso?modo=registro&volver=%2Fcursos%2Fmi-cuenta");
     const Cookie = `wdm_cursos=${token}`;
     const page = await (await fetch(`${on.base}/cursos/ia`, { headers: { Cookie } })).text();
     assert.match(page, /Edición anterior/);

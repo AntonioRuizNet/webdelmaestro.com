@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const source = await readFile(new URL("../lib/aula.js", import.meta.url), "utf8");
-const { courseJsonLd, duration, nextStep, safeReturn, stageOf } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
+const { courseJsonLd, duration, mailedCode, nextStep, safeReturn, stageOf } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
 
 const lesson = (slug) => ({ slug, title: slug });
 const course = { slug: "ia", title: "IA </script>", summary: "x", minutes: 90, modules: [{ slug: "uno", lessons: [lesson("a"), lesson("b")] }, { slug: "dos", lessons: [lesson("c")] }] };
@@ -11,6 +11,11 @@ const step = (completed, stage, passed = false) => nextStep(course, { completed,
 test("tras entrar solo se vuelve a páginas de Cursos", () => {
   for (const ok of ["/cursos", "/cursos/ia", "/cursos/ia/uno/a"]) assert.equal(safeReturn(ok), ok);
   for (const bad of ["//evil.example", "https://evil.example", "/cursos//evil", "/cursos/../login", "/cursos?x=1", ["/cursos"], undefined]) assert.equal(safeReturn(bad), "/cursos/mi-cuenta");
+});
+test("lee el enlace del correo y descarta los incompletos", () => {
+  const token = "a".repeat(43);
+  assert.deepEqual(mailedCode(`#correo=a%2Bb%40example.org&codigo=${token}`), { email: "a+b@example.org", token });
+  for (const bad of ["", "#x", "#correo=a%40b.es", `#codigo=${token}`, "#correo=a%40b.es&codigo=corto"]) assert.equal(mailedCode(bad), null);
 });
 test("reconoce las pruebas del curso", () => {
   assert.deepEqual(["prueba-1", "prueba-2", "examen-final", "prueba-3", "prueba-0", "uno"].map((part) => stageOf(part, 2)), [0, 1, 2, null, null, null]);

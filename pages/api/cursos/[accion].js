@@ -1,3 +1,4 @@
+import { accessUrl, safeReturn, SITE_URL } from "@/lib/aula";
 import { callPanel, clearSession, coursesEnabled, saveSession, UNAVAILABLE } from "@/lib/aula-server";
 
 export const config = { api: { bodyParser: { sizeLimit: "12kb" } } };
@@ -34,6 +35,8 @@ export default async function handler(req, res) {
   const [action, names] = known;
   if (action === "verify" && body.privacyAccepted !== true) return res.status(422).json({ error: "Acepta la política de privacidad para crear la cuenta." });
   const fields = Object.fromEntries(names.filter((name) => body[name] !== undefined).map((name) => [name, body[name]]));
+  // Página a la que lleva el botón del correo. La dirección la decide el servidor, no el navegador.
+  if (action === "register" || action === "recover") fields.accessUrl = SITE_URL + accessUrl(safeReturn(body.back), action === "register" ? "registro" : "recuperar");
   if (action === "logout") clearSession(res);
   try {
     const response = await callPanel(req, action, fields);
