@@ -11,7 +11,7 @@ import CardList from "@/components/CardList";
 import StaticArticleRenderer from "@/components/StaticArticles/StaticArticleRenderer";
 import StaticTopicPage from "@/components/StaticArticles/StaticTopicPage";
 import { getSeasonalTerm } from "@/lib/functions";
-import BannerTablas from "@/components/BannerTablas";
+import ArticleBanners from "@/components/ArticleBanners";
 import ArticlePdfDownloads from "@/components/ArticlePdfDownloads";
 import CategoryPage from "@/components/CategoryPage";
 import SidebarSurvey from "@/components/SidebarSurvey";
@@ -77,7 +77,7 @@ export default function BlogPostPage({ post, staticTopic, canonicalUrl, trending
       <div className={styles.postLayout}>
         <article className={styles.article}>
           <div className={styles.breadcrumbs}><a href="/"><FiHome /> Inicio</a><span>›</span>{categoryLinks[0] && <><a href={categoryLinks[0].href}>{categoryLinks[0].name}</a><span>›</span></>}<span>{pageTitle}</span></div>
-          <BannerTablas />
+          <ArticleBanners />
           {staticTopic ? (
             <StaticTopicPage topic={staticTopic} />
           ) : post.source === "static" ? (

@@ -1,0 +1,11 @@
+.banners { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:12px; }
+.banner { display:flex; align-items:center; gap:12px; min-width:0; box-sizing:border-box; padding:12px 14px; border:1px solid #f0cd62; border-radius:16px; background:linear-gradient(135deg,#fff9e0,#fff1bd); color:#172033; text-decoration:none; transition:border-color .2s ease,box-shadow .2s ease; }
+.banner:hover { border-color:#d9a514; box-shadow:0 6px 16px #0000001a; }
+.icon { display:grid; place-items:center; flex:0 0 42px; height:42px; border-radius:12px; background:#fff; font-size:21px; }
+.text { display:flex; flex:1; flex-direction:column; min-width:0; font-size:13px; line-height:1.35; color:#4b5563; }
+.text strong { font-size:15px; line-height:1.25; color:#172033; }
+.button { flex-shrink:0; padding:9px 13px; border-radius:10px; background:#b65309; color:#fff; font-size:13px; font-weight:700; white-space:nowrap; }
+.courses { border-color:#cdb8f8; background:linear-gradient(135deg,#f7f2ff,#e9ddff); }
+.courses:hover { border-color:#8a5be6; }
+.courses .button { background:#5e20db; }
+@media (max-width:480px) { .banner { padding:10px 12px; } .button span { display:none; } }

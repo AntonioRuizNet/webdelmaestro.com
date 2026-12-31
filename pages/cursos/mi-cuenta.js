@@ -32,7 +32,7 @@ function Diploma({ course, name, panel, onIssued }) {
   if (!course.passed) return <Link href={courseUrl(course.course)}>Continuar el curso</Link>;
   if (left > 0) return <p className={styles.notice}>Para obtener el diploma {left === 1 ? "te falta 1 lección" : `te faltan ${left} lecciones`} por marcar como completada. <Link href={courseUrl(course.course)}>Ver el temario</Link></p>;
   return <div className={styles.notice}><p>{diploma ? "Tu diploma anterior se anuló y puedes emitir uno nuevo" : "Ya puedes obtener tu diploma"} a nombre de <strong>{name}</strong>. Si no está bien escrito, corrígelo antes abajo.</p>
-    <label className={styles.check}><input type="checkbox" checked={accepted} onChange={(event) => accept(event.target.checked)} /><span>Entiendo que mi nombre será visible para quien compruebe el diploma con su código.</span></label>
+    <label className={styles.check}><input type="checkbox" checked={accepted} onChange={(event) => accept(event.target.checked)} /><span>Entiendo que mi nombre y mi calificación serán visibles para quien compruebe el diploma con su código.</span></label>
     <Alert>{error}</Alert><button className={styles.primary} disabled={!accepted || busy} onClick={async () => { if (await send("diploma", { course: course.course, confirmName: true })) onIssued(); }}>{busy ? "Emitiendo…" : "Obtener diploma"}</button></div>;
 }
 export async function getServerSideProps({ req, res }) {

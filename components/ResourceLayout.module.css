@@ -14,3 +14,15 @@
 }
 .header .coursesLink{margin-left:auto;font-size:14px;font-weight:700;padding:10px 6px;white-space:nowrap}.header .coursesLink:hover{color:#5e20db}
 @media(max-width:360px){.header .coursesLink{padding:10px 0;font-size:13px}.header .coursesLink+.tablesLink{padding:6px 8px;font-size:11px}}
+
+/* Cursos de Primaria: mismas tarjetas que «Temas populares». Se anulan el margen lateral y la sombra que globals.css da a todos los nav. */
+.courseLinks{display:block;max-width:none;padding:0;container-type:inline-size}
+.courseLinks>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.courseLinks a{letter-spacing:0;text-shadow:none;text-decoration:none}
+.courseLinks>div a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:72px;padding:8px 4px;box-sizing:border-box;border:1px solid #e1e2f0;border-radius:14px;background:linear-gradient(#fff,#f8f8fc);color:#101438;font-size:12px;line-height:1.3;text-align:center}
+.courseLinks b{color:#6326e7;font-size:22px;line-height:1.2}
+.courseLinks>div a:hover{border-color:#b59bf3}
+.courseLinks a[aria-current="page"]{border-color:#5e20db;background:#5e20db;color:#fff}
+.courseLinks a[aria-current="page"] b{color:#fff}
+.courseLinks .allCourses{display:inline-block;margin-top:10px;color:#5e20db;font-size:13px}
+@container (min-width:560px){.courseLinks>div{grid-template-columns:repeat(6,minmax(0,1fr))}}

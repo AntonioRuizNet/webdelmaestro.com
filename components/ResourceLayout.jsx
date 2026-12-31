@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { categoryPath, categoryPageUrl, FILTER_GROUPS, STAGE_SLUGS } from "@/lib/category-utils";
 import { FiGrid, FiLayers, FiBookOpen, FiSearch } from "react-icons/fi";
 import { browseUrl } from "@/lib/courses";
-import listingStyles from "@/styles/Resources.module.css";
 import SidebarSurvey from "@/components/SidebarSurvey";
 import styles from "./ResourceLayout.module.css";
 
@@ -14,9 +13,9 @@ export function ResourceNav() {
 }
 export function CourseLinks({ courses, course = null, path = "/buscar", q, filters }) {
   if (!courses.length) return null;
-  return <nav className={listingStyles.quickLinks} aria-label="Curso">
-    {course !== null && <a href={browseUrl(path, { q, filters })}>Todos los cursos</a>}
-    {courses.map((item) => <a key={item} href={browseUrl(path, { q, filters, course: item })} aria-current={item === course ? "page" : undefined}>{item}.º de Primaria</a>)}
+  return <nav className={styles.courseLinks} aria-label="Curso">
+    <div>{courses.map((item) => <a key={item} href={browseUrl(path, { q, filters, course: item })} aria-current={item === course ? "page" : undefined}><b>{item}.º</b> de Primaria</a>)}</div>
+    {course !== null && <a className={styles.allCourses} href={browseUrl(path, { q, filters })}>← Todos los cursos</a>}
   </nav>;
 }
 
