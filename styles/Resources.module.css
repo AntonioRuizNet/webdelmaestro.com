@@ -8,3 +8,6 @@
 .topics{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:24px 0 4px;padding:0;font-size:13px;color:#6f7190}.topics a{color:#5e20db;background:#eee8ff;border-radius:20px;padding:6px 13px;font-size:13px;letter-spacing:0;text-shadow:none;font-weight:700;text-decoration:none}
 .postSide{align-self:start;min-width:0;display:flex;flex-direction:column;gap:16px}
 .postSide .postAside{align-self:stretch}
+
+/* Al lado del menú lateral, la cabecera empieza a su misma altura. */
+@media(min-width:851px){.main>.categoryHeader:first-child{margin-top:0}}
