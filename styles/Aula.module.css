@@ -21,6 +21,9 @@
 .banner h1 span{position:relative;display:inline-block;color:#6a1fd0}
 .banner h1 span::after{content:"";position:absolute;left:0;right:-2%;bottom:-.24em;height:.2em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M1 9Q95 -4 199 4Q95 4 3 12Q0 11 1 9Z' fill='%23fbb81f'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .banner p{max-width:520px;margin:0;font-size:17px;color:#2b2f52}
+.main .banner .monthly{display:inline-flex;align-items:center;gap:10px;margin-top:16px;padding:9px 16px;border-radius:14px;background:#e6dafe;color:#2b2f52;font-size:15px}
+.monthly svg{flex:0 0 20px;font-size:20px;color:#5e20db}
+.monthly strong{color:#4a17b0}
 .banner>img{position:absolute;right:0;bottom:0;width:auto;height:100%;max-width:50%;object-fit:contain;object-position:right bottom}
 .listHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
 .main .listHead h2{margin:0;font-size:26px}

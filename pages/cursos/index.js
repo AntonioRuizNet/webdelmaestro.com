@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useState } from "react";
-import { FiArrowRight, FiBarChart2, FiBookOpen, FiCheck, FiClock } from "react-icons/fi";
+import { FiArrowRight, FiBarChart2, FiBookOpen, FiCalendar, FiCheck, FiClock } from "react-icons/fi";
 import { AulaPage, Progress } from "@/components/Aula";
 import { count, courseUrl, duration, LEVELS } from "@/lib/aula";
 import { coursesEnabled, getCatalog, readPersonal, readSession } from "@/lib/aula-server";
@@ -14,7 +14,8 @@ export default function Cursos({ courses, hasMore, page, signedIn, mine }) {
   // "Gratuita" solo mientras lo sean todos los cursos.
   const free = courses.length > 0 && courses.every((course) => course.free === true);
   return <AulaPage title={page > 1 ? `Cursos para docentes · Página ${page}` : "Cursos para docentes"} description="Cursos en línea para maestros y docentes, con lecciones breves, pruebas y diploma propio de aprovechamiento." path={page > 1 ? `/cursos?page=${page}` : "/cursos"} crumbs={[["Cursos"]]} signedIn={signedIn}>
-    <section className={styles.banner}><div><h1>Cursos para <span>docentes</span></h1><p>Formación {free ? "gratuita, práctica" : "práctica"} y a tu ritmo. Aprende, realiza las pruebas y obtén un diploma propio de aprovechamiento.</p></div>
+    <section className={styles.banner}><div><h1>Cursos para <span>docentes</span></h1><p>Formación {free ? "gratuita, práctica" : "práctica"} y a tu ritmo. Aprende, realiza las pruebas y obtén un diploma propio de aprovechamiento.</p>
+      <p className={styles.monthly}><FiCalendar aria-hidden="true" /><span><strong>Cada mes publicamos nuevos cursos.</strong> ¡Vuelve pronto!</span></p></div>
       <img src="/cursos/cabecera.svg" alt="" width="760" height="300" /></section>
     <div className={styles.listHead}><h2>Cursos disponibles</h2>
       {topics.length > 0 && <div className={styles.filters} role="group" aria-label="Filtrar por tema">{["", ...topics].map((name) => <button key={name} type="button" aria-pressed={topic === name} onClick={() => setTopic(name)}>{name || "Todos"}</button>)}</div>}</div>
