@@ -2,6 +2,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useState } from "react";
+import { FiAward, FiBookOpen, FiCheck, FiChevronDown, FiList } from "react-icons/fi";
 import { ResourceNav } from "@/components/ResourceLayout";
 import { accessUrl, SITE_URL } from "@/lib/aula";
 import styles from "@/styles/Aula.module.css";
@@ -40,6 +41,23 @@ export function useAction() {
     return null;
   }
   return { send, busy, error, setError };
+}
+// Recorte del centro de la portada: identifica el curso en el menú y en las ilustraciones.
+export const CoverMark = ({ url, className }) => (url ? <span aria-hidden="true" className={className} style={{ backgroundImage: `url("${url}")` }} /> : null);
+
+const Item = ({ url, done, current, children }) => <Link href={url} aria-current={current ? "page" : undefined}><span className={done ? styles.dotDone : styles.dot} aria-hidden="true">{done && <FiCheck />}</span><span>{children}{done && <span className={styles.hidden}> (hecho)</span>}</span></Link>;
+// Temario del curso junto a cada lección y cada prueba. En pantallas pequeñas se abre con un botón.
+export function CourseLayout({ menu, path, failed, children }) {
+  const [open, setOpen] = useState(false);
+  return <div className={styles.course}><aside className={styles.menu} aria-label="Temario del curso">
+    <div className={styles.menuTop}><CoverMark url={menu.coverUrl} className={styles.menuCover} /><div><Link href={menu.url}>{menu.title}</Link>
+      {failed ? <small>Progreso no disponible</small> : <><progress max={100} value={menu.percent} aria-label="Progreso del curso" /><small>{menu.percent} % completado</small></>}</div></div>
+    <button type="button" className={styles.menuToggle} aria-expanded={open} aria-controls="temario" onClick={() => setOpen(!open)}><FiList aria-hidden="true" /> {open ? "Ocultar temario" : "Ver temario"}</button>
+    <nav id="temario" className={open ? styles.menuOpen : styles.menuList} aria-label="Temario">
+      {menu.modules.map((module, m) => <details key={m} open={module.items.some(({ url }) => url === path) || undefined}><summary><FiBookOpen aria-hidden="true" /><span>Módulo {m + 1}: {module.title}</span><FiChevronDown aria-hidden="true" /></summary>
+        <ol>{module.items.map((item, i) => <li key={item.url}><Item {...item} current={item.url === path}>{i + 1}. {item.title}</Item></li>)}</ol></details>)}
+      <Link className={styles.menuFinal} href={menu.final.url} aria-current={menu.final.url === path ? "page" : undefined}><FiAward aria-hidden="true" /><span>Examen final{menu.final.done && <span className={styles.done}> ✓ Superado</span>}</span></Link>
+    </nav></aside><div className={styles.content}>{children}</div></div>;
 }
 export const Alert = ({ children }) => (children ? <p role="alert" className={styles.alert}>{children}</p> : null);
 export const Progress = ({ percent, label = "Progreso del curso" }) => <div className={styles.progress}><progress max={100} value={percent} aria-label={label} /><span>{percent} %</span></div>;

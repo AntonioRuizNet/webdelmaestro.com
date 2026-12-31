@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import { Alert, AulaPage, useAction } from "@/components/Aula";
-import { accessUrl, courseUrl, nextStep, stageOf } from "@/lib/aula";
+import { Alert, AulaPage, CourseLayout, useAction } from "@/components/Aula";
+import { accessUrl, courseMenu, courseUrl, nextStep, stageOf } from "@/lib/aula";
 import { loadCourse } from "@/lib/aula-server";
 import styles from "@/styles/Aula.module.css";
 
@@ -10,7 +10,7 @@ const when = (value) => new Date(value).toLocaleString("es", { dateStyle: "long"
 
 // Next reutiliza la página al ir de una dirección a otra del mismo tipo: la clave evita arrastrar el estado anterior.
 export default function Page(props) { return <Prueba key={props.path} {...props} />; }
-function Prueba({ slug, title, stage, final, entry, failed, signedIn, path, next }) {
+function Prueba({ slug, title, menu, stage, final, entry, failed, signedIn, path, next }) {
   const router = useRouter(), { send, busy, error } = useAction();
   const [test, setTest] = useState(null);
   const [answers, setAnswers] = useState([]);
@@ -37,7 +37,7 @@ function Prueba({ slug, title, stage, final, entry, failed, signedIn, path, next
   }
   const missing = answers.filter((a) => a === null).length;
   return <AulaPage title={`${name} · ${title}`} path={path} index={false} crumbs={[["Cursos", "/cursos"], [title, courseUrl(slug)], [name]]} signedIn={signedIn}>
-    <h1>{name}</h1>
+    <CourseLayout menu={menu} path={path} failed={failed}><h1>{name}</h1>
     {test ? <form className={styles.test} onSubmit={submit}>
       {result && <div role="status" className={result.passed ? styles.passed : styles.notice}><h2>{result.passed ? "¡Superada!" : "Todavía no"} · {result.hits} de {size}</h2>
         <p>{result.passed ? (final ? "Has superado el examen final." : "Ya puedes seguir con el módulo siguiente.") : `Necesitas ${needed} aciertos. Repasa las explicaciones y vuelve a intentarlo.`}</p>
@@ -57,7 +57,7 @@ function Prueba({ slug, title, stage, final, entry, failed, signedIn, path, next
         : entry.stage < stage ? <p>Antes tienes que superar la <Link href={`${courseUrl(slug)}/prueba-${entry.stage + 1}`}>prueba del módulo {entry.stage + 1}</Link>.</p>
         : retryAt ? <p role="status">Has hecho tres intentos. Podrás volver a intentarlo a partir del {when(retryAt)}. Mientras tanto puedes repasar las lecciones.</p>
         : <button className={styles.primary} disabled={busy} onClick={start}>{busy ? "Preparando…" : `Empezar · intento ${((entry.next - 1) % 3) + 1} de 3`}</button>}
-      <Alert>{error}</Alert></section>}
+      <Alert>{error}</Alert></section>}</CourseLayout>
   </AulaPage>;
 }
 export async function getServerSideProps(context) {
@@ -67,5 +67,5 @@ export async function getServerSideProps(context) {
   const stage = stageOf(parte, modules);
   // La dirección de un módulo no tiene página propia: su temario está en la ficha.
   if (stage === null) return course.modules.some(({ slug }) => slug === parte) ? { redirect: { destination: `${courseUrl(course.slug)}#${parte}`, permanent: false } } : { notFound: true };
-  return { props: { slug: course.slug, title: course.title, stage, final: stage === modules, entry, failed, signedIn, path: `${courseUrl(course.slug)}/${parte}`, next: entry && nextStep(course, entry) } };
+  return { props: { slug: course.slug, title: course.title, menu: courseMenu(course, entry), stage, final: stage === modules, entry, failed, signedIn, path: `${courseUrl(course.slug)}/${parte}`, next: entry && nextStep(course, entry) } };
 }
