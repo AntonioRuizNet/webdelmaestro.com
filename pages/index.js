@@ -17,6 +17,7 @@ import { categoryPageUrl, categoryPath } from "@/lib/category-utils";
 import { getSiteConfig } from "@/lib/site-config";
 import { getStaticTopicsForHome } from "@/data/staticArticles";
 import { getActiveSurvey } from "@/lib/surveys";
+import NewsletterContinuation from "@/components/NewsletterContinuation";
 
 // Bloques de artículos de la portada: se descartan los artículos cuya imagen da error.
 async function articleBlocks(articles, assignments, categories) {
@@ -28,7 +29,14 @@ async function articleBlocks(articles, assignments, categories) {
   } catch { return []; }
 }
 
-export async function getServerSideProps({ res }) {
+export async function getServerSideProps({ res, query }) {
+  // La URL del botón abre un agradecimiento. Mailrelay registra el clic;
+  // este parámetro no identifica al visitante ni modifica una suscripción.
+  if (query?.wdm_newsletter === "continuar_v1") {
+    res.setHeader("Cache-Control", "private, no-store, max-age=0");
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    return { props: { newsletterContinuation: true } };
+  }
   res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=15");
   const [articles, siteConfig, categories, survey, assignments] = await Promise.all([getPublishedArticles(), getSiteConfig(), getCategories().catch(() => []), getActiveSurvey().catch(() => null), getArticleCategories().catch(() => null)]);
   const homeBlocks = await articleBlocks(articles, assignments, categories);
@@ -46,7 +54,8 @@ const collections = [["Vuelta al cole", "Materiales esenciales para empezar el c
 const search = (term) => `/buscar?q=${encodeURIComponent(term)}`;
 const asset = (name) => `/home/${name}`;
 
-export default function Home({ printableTopics, trending, interesting, siteConfig = {}, categoryLinks = {}, courses = [], survey = null, homeBlocks = [] }) {
+export default function Home({ newsletterContinuation = false, printableTopics, trending, interesting, siteConfig = {}, categoryLinks = {}, courses = [], survey = null, homeBlocks = [] }) {
+  if (newsletterContinuation) return <NewsletterContinuation />;
   const browse = (name) => categoryLinks[name.toLocaleLowerCase("es")] || search(name);
   return <>
     <Head><title>{siteConfig.seoTitle || "Web del Maestro – Recursos educativos listos para usar"}</title><meta name="description" content={siteConfig.seoDescription || "Fichas, actividades y recursos educativos para Infantil y Primaria."} /><link rel="canonical" href="https://webdelmaestro.com/" /></Head>

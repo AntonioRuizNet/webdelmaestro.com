@@ -1,0 +1,22 @@
+.screen{min-height:100vh;background:radial-gradient(ellipse at 50% 12%,#eee8ff 0,transparent 58%),#fafafd;color:#171834}
+.main{width:min(100%,760px);margin:0 auto;padding:68px 28px 30px}
+.card{padding:46px 58px 34px;border:1px solid #e6e1f1;border-radius:28px;background:#fff;box-shadow:0 16px 55px #3a246b0a;text-align:center}
+.check{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 24px;border:8px solid #edf8f1;border-radius:50%;background:#d9f0e2;color:#26714a;font-size:30px}
+.eyebrow{margin:0 0 15px;color:#6842bc;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+.card h1{margin:0;font-size:clamp(34px,5vw,47px);line-height:1.12;letter-spacing:-1.6px;font-weight:700}
+.intro{max-width:510px;margin:22px auto 26px;color:#66657a;font-size:17px;line-height:1.7}
+.notice{display:flex;align-items:center;justify-content:center;gap:12px;padding:17px 20px;border:1px solid #e9e3f7;border-radius:14px;background:#f7f4fd;text-align:left;color:#4f397b}
+.notice svg{flex-shrink:0;font-size:21px}
+.notice p{margin:0;font-size:14px;line-height:1.6}
+.detail{margin:14px 0 29px;color:#767489;font-size:12px;line-height:1.7}
+.actions{display:flex;flex-direction:column;align-items:center;gap:18px}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:14px;padding:15px 28px;border-radius:12px;background:#612ad6;color:#fff;font-size:15px;font-weight:700;transition:background .15s}
+.primary:hover{background:#4f20b5}
+.secondary{color:#5d33b0;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.primary:focus-visible,.secondary:focus-visible,.footer a:focus-visible{outline:3px solid #a68ae3;outline-offset:5px}
+.unsubscribe{max-width:440px;margin:33px auto 0;padding-top:24px;border-top:1px solid #eeeaf4;color:#858196;font-size:12px;line-height:1.8}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 12px;color:#858196;font-size:12px}
+.footer nav{display:flex;gap:20px}
+.footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){.main{padding:30px 16px 20px}.card{padding:32px 22px 26px;border-radius:22px}.check{margin-bottom:20px}.card h1{font-size:35px;letter-spacing:-1.1px}.intro{font-size:15px;margin-top:19px;line-height:1.75}.notice{padding:14px;gap:10px}.notice p{font-size:13px}.detail{font-size:11px}.primary{width:100%;padding:16px}.secondary{font-size:13px}.footer{padding:23px 4px;flex-wrap:wrap;font-size:11px;gap:12px}}
+@media(prefers-reduced-motion:reduce){.primary{transition:none}}
