@@ -22,6 +22,15 @@ export function CourseLinks({ courses, course = null, path = "/buscar", q, filte
 const icons = { etapa: FiLayers, materia: FiBookOpen, tipo: FiGrid };
 const groups = FILTER_GROUPS.map(([key, title, names]) => [title, icons[key], names]);
 
+// Sobre el menú lateral: el banner de los cursos (solo con la aplicación Cursos activa) y la encuesta en marcha.
+function SideStack({ survey, children }) {
+  const { courses } = useSiteConfig();
+  if (!courses && !survey) return children;
+  return <div className={styles.sideStack}>
+    {courses && <Link href="/cursos" className={styles.coursesBanner}><span aria-hidden="true">🎓</span><span><strong>Cursos online de IA</strong>para docentes</span><b aria-hidden="true">→</b></Link>}
+    {survey && <SidebarSurvey survey={survey} />}{children}</div>;
+}
+
 export function CategoryFilters({ category, categories, filters, counts, course = null, survey = null }) {
   const byName = new Map(categories.map((item) => [item.name.toLocaleLowerCase("es"), item]));
   const grouped = new Set(groups.flatMap(([, , names]) => names.map((name) => name.toLocaleLowerCase("es"))));
@@ -55,7 +64,7 @@ export function CategoryFilters({ category, categories, filters, counts, course 
     </form>
   </>;
   const panel = <ResponsiveFilters label="Filtros de recursos" toggleLabel={`Filtrar recursos${filters.length > 0 ? ` (${filters.length})` : ""}`}>{content}</ResponsiveFilters>;
-  return survey ? <div className={styles.sideStack}><SidebarSurvey survey={survey} />{panel}</div> : panel;
+  return <SideStack survey={survey}>{panel}</SideStack>;
 }
 
 // En escritorio muestra el panel lateral; en móvil y tablet, un botón que abre el panel en un diálogo.
@@ -85,6 +94,5 @@ export function ResourceSidebar({ survey = null }) {
       return category ? <a key={name} href={categoryPath(category.slug)}>{category.name}</a> : <Link key={name} href={`/buscar?q=${encodeURIComponent(name)}`}>{name}</Link>;
     })}</section>;
   })}<section><h3><FiBookOpen /> Categorías</h3>{categories.filter((category) => !grouped.has(category.name.toLocaleLowerCase("es"))).map((category) => <a key={category.slug} href={categoryPath(category.slug)}>{category.name}</a>)}{failed && <p>No se han podido cargar las categorías.</p>}</section></ResponsiveFilters>;
-  // La encuesta activa va al principio del menú lateral.
-  return survey ? <div className={styles.sideStack}><SidebarSurvey survey={survey} />{filters}</div> : filters;
+  return <SideStack survey={survey}>{filters}</SideStack>;
 }

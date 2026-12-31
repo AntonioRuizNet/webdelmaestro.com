@@ -26,3 +26,11 @@
 .courseLinks a[aria-current="page"] b{color:#fff}
 .courseLinks .allCourses{display:inline-block;margin-top:10px;color:#5e20db;font-size:13px}
 @container (min-width:560px){.courseLinks>div{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+.sideStack .coursesBanner{display:flex;align-items:center;gap:10px;box-sizing:border-box;padding:10px 12px;border:1px solid #cdb8f8;border-radius:16px;background:linear-gradient(135deg,#f7f2ff,#e4d6ff);color:#4b4a6a;font-size:12px;line-height:1.35;text-decoration:none}
+.coursesBanner:hover{border-color:#8a5be6}
+.coursesBanner>span:first-child{font-size:24px;line-height:1}
+.coursesBanner>span:nth-child(2){flex:1;min-width:0}
+.coursesBanner strong{display:block;color:#101438;font-size:13px}
+.coursesBanner b{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:50%;background:#5e20db;color:#fff;font-size:14px}
+.sideStack>*{align-self:stretch}
