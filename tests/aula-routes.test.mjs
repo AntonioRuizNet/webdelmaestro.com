@@ -13,7 +13,7 @@ async function startWeb(panel) {
 }
 test("Cursos: apagada responde 404; encendida protege la sesión y el secreto", { timeout: 60000 }, async () => {
   const token = "a".repeat(43), calls = [];
-  const lesson = { id: "l", slug: "leccion", title: "Lección", theoryHtml: "<p>Texto</p>", transcript: "", materials: [], practice: "", video: "" };
+  const lesson = { id: "l", slug: "leccion", title: "Lección", theoryHtml: "<p>Texto</p>", transcript: "", materials: [], practice: "", video: "abcdefghijk" };
   const course = (title) => ({ slug: "ia", title, summary: "Resumen", level: "inicial", minutes: 60, goals: [], coverUrl: null, coverAlt: "", modules: [{ id: "m", slug: "modulo", title: "Módulo", lessons: [lesson] }] });
   const panel = (enabled) => createServer(async (req, res) => {
     const chunks = []; for await (const chunk of req) chunks.push(chunk);
@@ -52,6 +52,8 @@ test("Cursos: apagada responde 404; encendida protege la sesión y el secreto", 
     const page = await (await fetch(`${on.base}/cursos/ia`, { headers: { Cookie } })).text();
     assert.match(page, /Edición anterior/);
     assert.ok(!page.includes(token) && !page.includes("secreto-del-sitio"));
+    const reading = await (await fetch(`${on.base}/cursos/ia/modulo/leccion`)).text();
+    assert.ok(reading.indexOf("<p>Texto</p>") > 0 && reading.indexOf("<p>Texto</p>") < reading.indexOf("Vídeo de apoyo"), "el texto va antes que el vídeo");
     const expired = await post(on.base, "inscribir", { course: "ia" }, { Cookie });
     assert.equal(expired.status, 401);
     assert.match(expired.headers.get("set-cookie"), /Max-Age=0/);

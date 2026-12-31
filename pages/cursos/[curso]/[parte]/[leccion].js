@@ -16,10 +16,11 @@ function Leccion({ slug, title, old, total, module, lesson, entry, signedIn, pre
   async function complete() { if (await send("completar", { course: slug, stage: position.m, lesson: position.l })) router.push(after.url); }
   return <AulaPage title={`${lesson.title} · ${title}`} description={description} path={path} index={!old} crumbs={[["Cursos", "/cursos"], [title, courseUrl(slug)], [lesson.title]]} signedIn={signedIn}>
     <article className={styles.lesson}><p className={styles.meta}>Módulo {position.m + 1}: {module} · Lección {position.number} de {total}</p><h1>{lesson.title}</h1>
-      <Video id={lesson.video} title={lesson.title} />
-      {lesson.transcript && <details className={styles.box}><summary>Transcripción del vídeo</summary><p className={styles.text}>{lesson.transcript}</p></details>}
       <div className={styles.theory} dangerouslySetInnerHTML={{ __html: lesson.theoryHtml }} />
       {lesson.practice && <aside className={styles.practice}><h2>Actividad práctica</h2><p className={styles.text}>{lesson.practice}</p></aside>}
+      {/* El vídeo es un recurso opcional: la lección es el texto, y de él salen las pruebas. */}
+      {lesson.video && <section><h2>Vídeo de apoyo</h2><Video id={lesson.video} title={lesson.title} />
+        {lesson.transcript && <details className={styles.box}><summary>Transcripción del vídeo</summary><p className={styles.text}>{lesson.transcript}</p></details>}</section>}
       {lesson.materials?.length > 0 && <section className={styles.box}><h2>Materiales para descargar</h2><ul>{lesson.materials.map((material) => <li key={material.url}><a href={material.url} rel="noopener">{material.title} (PDF)</a></li>)}</ul></section>}
       <div className={styles.box}>
         {done ? <p className={styles.done}>✓ Lección completada</p>
